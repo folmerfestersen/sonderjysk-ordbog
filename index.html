@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta property="og:title" content="Sønderjysk Ordbog">
   <meta property="og:description" content="Slå synnejyske oe op, elle øwersæt din sætning tæ synnejysk.">
-  <link rel="stylesheet" href="css/stil.css?v=1">
+  <link rel="stylesheet" href="css/stil.css?v=2">
 </head>
 <body>
   <header class="top">
@@ -24,8 +24,8 @@
   </header>
 
   <div class="helt">
-    <div class="ordmaerke"><span>Sønderjysk Ordbog</span><small>Affenrå-egnen å omegn</small></div>
-    <p class="under">Ordbogen samle de oe, vi bruge synnen for æ Kongeå. Slå op på synnejysk elle rigsdansk, elle øwersæt en hel sætning. <span id="antal"></span></p>
+    <div class="ordmaerke"><span>Sønderjysk Ordbog</span></div>
+    <p class="under">Ordbogen samle de oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle øwersæt en hel sætning. <span id="antal"></span></p>
     <form class="soeg" id="soegForm" role="search">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="soeg" type="search" placeholder="Søg efter et oe, fx dave, kåe elle trillebør" autocomplete="off" spellcheck="false" aria-label="Søg i ordbogen">
@@ -40,11 +40,12 @@
         <div id="dagens"></div>
       </div>
 
-      <div class="kort">
+      <div class="kort" id="bogstavKort">
         <div class="kort-mærke">Bla i ordbogen</div>
         <div class="bogstaver" id="bogstaver" role="toolbar" aria-label="Bogstaver"></div>
       </div>
 
+      <article id="artikel" hidden></article>
       <p class="status" id="status"></p>
       <div class="chips" id="chips"></div>
       <ul class="liste" id="liste"></ul>
@@ -54,7 +55,7 @@
     <section id="fane-oversaet" class="fane" hidden>
       <div class="kort kort-titel">
         <h1>Øwersæt</h1>
-        <p>Skriw en sætning, så øwersætte vi den mæ det samme. Det sker her på æ side, uden AI.</p>
+        <p>Skriw en sætning, så øwersætte vi den mæ det samme. Det sker her å æ side, uden AI.</p>
       </div>
       <div class="retning" role="tablist">
         <button type="button" data-retning="da" class="valgt">Rigsdansk → Synnejysk</button>
@@ -87,6 +88,6 @@
   <div id="toast" role="status"></div>
 
   <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js"></script>
-  <script src="js/ordbog.js?v=1"></script>
+  <script src="js/ordbog.js?v=2"></script>
 </body>
 </html>

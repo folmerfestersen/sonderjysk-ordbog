@@ -13,6 +13,9 @@
   const efterOrd = new Map(); // synnejysk oe -> opslag
   const efterDansk = new Map(); // dansk oe -> [opslag]
 
+  const KLASSER = { sb: "substantiv", vb: "verbum", adj: "adjektiv", adv: "adverbium", pron: "pronomen", "præp": "præposition",
+    konj: "konjunktion", talord: "talord", udbrud: "udråbsord", egennavn: "egennavn", udtryk: "udtryk" };
+
   /* ---------- Hjælpere ---------- */
   const norm = s => String(s || "").toLowerCase().trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -49,7 +52,23 @@
       const o = tilfoej(s);
       if (!o.dansk.includes(d)) o.dansk.push(d);
     }
+    const det = data.detaljer || {};
+    for (const o of efterOrd.values()) {
+      const d = det[o.ord] || {};
+      o.klasse = KLASSER[d.k] || d.k || "";
+      o.eks = d.e || ""; o.eksDa = d.d || "";
+    }
     opslag = [...efterOrd.values()].sort((a, b) => sorter(a.ord, b.ord));
+    opslag.forEach((o, i) => { o.i = i; });
+    // Synonymer: andre oe med samme rigsdanske betydning
+    const noegler = o => new Set([...o.dansk, ...betydninger(o).flatMap(b => b.replace(/\([^)]*\)/g, "").split(/,| \/ |\. /)).map(norm)].filter(x => x && x.length > 1 && x.length < 30));
+    const efterNoegle = new Map();
+    for (const o of opslag) { o._n = noegler(o); for (const k of o._n) { if (!efterNoegle.has(k)) efterNoegle.set(k, new Set()); efterNoegle.get(k).add(o); } }
+    for (const o of opslag) {
+      const syn = new Set();
+      for (const k of o._n) for (const x of efterNoegle.get(k)) if (x !== o) syn.add(x);
+      o.synonymer = [...syn].filter(x => x.klasse === o.klasse || !x.klasse || !o.klasse).slice(0, 8);
+    }
     for (const o of opslag) for (const d of o.dansk) {
       if (!efterDansk.has(d)) efterDansk.set(d, []);
       efterDansk.get(d).push(o);
@@ -66,32 +85,65 @@
     return o.dansk.length ? [o.dansk.join(", ")] : [];
   }
 
-  /* ---------- Visning af ét opslag ---------- */
+  /* ---------- Kort opslag i listen ---------- */
+  const ordLink = o => "#oe/" + encodeURIComponent(o.ord);
   function opslagHTML(o, q = "") {
-    const bet = o.betydning ? betydninger(o) : [];
-    const betTekst = norm(o.betydning);
-    const dansk = o.betydning ? o.dansk.filter(d => !betTekst.includes(d)) : o.dansk;
+    const bet = betydninger(o);
     return `
-      <li class="opslag" id="${slug(o.ord)}">
+      <li class="opslag kompakt" id="${slug(o.ord)}">
+        <a class="opslag-link" href="${ordLink(o)}">
+          <span class="opslagsord lille">${fremhaev(o.ord, q)}</span>
+          ${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
+          <span class="kort-bet">${fremhaev(bet.join("; "), q)}</span>
+        </a>
+      </li>`;
+  }
+
+  /* ---------- Ordside (som en artikel i Den Danske Ordbog) ---------- */
+  const artikel = $("artikel");
+  function visArtikel(o) {
+    const bet = o.betydning ? betydninger(o) : (o.dansk.length ? [o.dansk.join(", ")] : []);
+    const betTekst = norm(o.betydning);
+    const dansk = o.betydning ? o.dansk.filter(d => !betTekst.includes(d)) : [];
+    const naer = opslag.slice(Math.max(0, o.i - 4), o.i + 5).filter(x => x !== o);
+    artikel.innerHTML = `
+      <div class="opslag">
         <div class="opslag-top">
-          <h2 class="opslagsord">${fremhaev(o.ord, q)}</h2><span class="ordklasse">synnejysk</span>
+          <h1 class="opslagsord">${esc(o.ord)}</h1>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
           <div class="felter">
-            ${dansk.length ? `<div class="felt-række"><span class="mærke">Rigsdansk</span><span class="vaerdi">${dansk.map(d => fremhaev(d, q)).join(", ")}</span></div>` : ""}
+            ${dansk.length ? `<div class="felt-række"><span class="mærke">Også</span><span class="vaerdi">${dansk.map(esc).join(", ")}</span></div>` : ""}
+            ${o.synonymer.length ? `<div class="felt-række"><span class="mærke">Synonymer</span><span class="vaerdi">${o.synonymer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join(", ")}</span></div>` : ""}
+            <div class="felt-række"><span class="mærke">Sprog</span><span class="vaerdi">synnejysk</span></div>
           </div>
         </div>
-        ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${fremhaev(b, q)}</li>`).join("")}</ol></div>` : ""}
+        ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol></div>` : ""}
+        ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
+        <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
           <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Snak mæ MojnBot om "${esc(o.ord)}"</a>
           <button type="button" class="lille-knap" data-del="${esc(o.ord)}">Del</button>
           <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">Ret elle foreslå</button>
+          <a class="lille-knap" href="#ordbog">← Tebach tæ ordbogen</a>
         </div>
-      </li>`;
+      </div>`;
+    artikel.hidden = false;
+    $("dagensKort").hidden = true; $("bogstavKort").hidden = true;
+    status.textContent = ""; chips.innerHTML = ""; liste.innerHTML = "";
+    document.title = `${o.ord} – Sønderjysk Ordbog`;
+    window.scrollTo(0, 0);
+  }
+  function skjulArtikel() {
+    if (artikel.hidden) return;
+    artikel.hidden = true; $("bogstavKort").hidden = false;
+    if ($("dagens").innerHTML) $("dagensKort").hidden = false;
+    document.title = "Sønderjysk Ordbog – slå synnejyske oe op å øwersæt";
   }
 
   function vis(liste_, q, overskrift) {
+    skjulArtikel();
     status.textContent = overskrift;
     chips.innerHTML = liste_.length > 1 && liste_.length <= 40
-      ? liste_.map(o => `<a href="#${slug(o.ord)}">${esc(o.ord)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
+      ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.ord)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
       : "";
     liste.innerHTML = liste_.slice(0, 80).map(o => opslagHTML(o, q)).join("");
     if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">Viser de føeste 80. Søg mere præcist for å finne resten.</p>`);
@@ -115,6 +167,7 @@
     const fund = opslag.map(o => [point(o), o]).filter(([p]) => p < 99)
       .sort((a, b) => a[0] - b[0] || a[1].ord.length - b[1].ord.length || sorter(a[1].ord, b[1].ord)).map(([, o]) => o);
     if (!fund.length) {
+      skjulArtikel();
       status.textContent = "Ingen resultater";
       chips.innerHTML = "";
       liste.innerHTML = `<li class="opslag"><div class="opslag-top"><h2 class="opslagsord">${esc(raa)}</h2>
@@ -144,8 +197,8 @@
         soeg.value = "";
         document.querySelectorAll(".bogstaver button").forEach(x => x.classList.toggle("valgt", x === knap));
         const fund = opslag.filter(o => o.ord.startsWith(b));
-        vis(fund, "", `${fund.length} oe på ${b.toUpperCase()}`);
-        chips.innerHTML = fund.map(o => `<a href="#${slug(o.ord)}">${esc(o.ord)}</a>`).join("");
+        vis(fund, "", `${fund.length} oe å ${b.toUpperCase()}`);
+        chips.innerHTML = "";
       });
       el.appendChild(knap);
     }
@@ -164,8 +217,7 @@
     let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const o = efterOrd.get(norm(ord[h % ord.length]));
     if (!o) return;
-    $("dagens").innerHTML = `<h2 class="opslagsord">${esc(o.ord)}</h2><span class="ordklasse">${esc(betydninger(o).join("; "))}</span>`;
-    $("dagens").onclick = () => { visFane("ordbog"); soeg.value = o.ord; soegEfter(o.ord); };
+    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.ord)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
     $("dagensKort").hidden = false;
   }
 
@@ -277,14 +329,15 @@
     if (h === "oversaet") { visFane("oversaet"); fra.focus(); return; }
     if (h.startsWith("oe/")) {
       visFane("ordbog");
-      const ord = h.slice(3);
+      const ord = norm(h.slice(3));
+      const o = efterOrd.get(ord);
+      if (o) { visArtikel(o); return; }
       soeg.value = ord; soegEfter(ord);
-      const el = document.getElementById(slug(ord));
-      if (el) { el.classList.add("fremhaev"); el.scrollIntoView({ block: "start" }); }
       return;
     }
     if (h.startsWith("oe-")) return; // anker til et opslag på siden
     visFane("ordbog");
+    if (h === "ordbog" || !h) { skjulArtikel(); if (!liste.innerHTML) soegEfter(soeg.value); }
   }
   window.addEventListener("hashchange", route);
 
