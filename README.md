@@ -1,8 +1,8 @@
-# Æ Synnejysk Ordbog
+# Sønderjysk Ordbog
 
 Sønderjysk–dansk ordbog med oversætter. Søsterside til [MojnBot](https://folmerfestersen.github.io/MojnBot/).
 
-**Side:** https://folmerfestersen.github.io/ordbog/
+**Side:** https://folmerfestersen.github.io/sonderjysk-ordbog/
 
 - **Ordbog:** søg på synnejysk elle rigsdansk, bla i A–Å, dagens oe.
 - **Øwersæt:** rigsdansk → synnejysk (regelbaseret, i browseren), og synnejysk → rigsdansk oe for oe.

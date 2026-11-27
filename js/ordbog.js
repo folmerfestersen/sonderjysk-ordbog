@@ -1,4 +1,4 @@
-/* Æ Synnejysk Ordbog
+/* Sønderjysk Ordbog
    Data og oversætter hentes direkte fra MojnBot, så begge sider altid bruger samme oe. */
 (() => {
   const MOJNBOT = "https://folmerfestersen.github.io/MojnBot/";
@@ -176,7 +176,7 @@
       const ord = del.dataset.del;
       const url = location.origin + location.pathname + "#oe/" + encodeURIComponent(ord);
       try {
-        if (navigator.share) { await navigator.share({ title: `${ord} – Æ Synnejysk Ordbog`, url }); return; }
+        if (navigator.share) { await navigator.share({ title: `${ord} – Sønderjysk Ordbog`, url }); return; }
       } catch (err) { if (err.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(url); toast("Linket æ kopieret"); } catch (_) { prompt("Kopiér linket:", url); }
       return;
