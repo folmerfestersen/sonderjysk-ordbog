@@ -5,7 +5,7 @@ Sønderjysk–dansk ordbog med oversætter. Søsterside til [MojnBot](https://fo
 **Side:** https://folmerfestersen.github.io/sonderjysk-ordbog/
 
 - **Ordbog:** søg på synnejysk elle rigsdansk, bla i A–Å, dagens oe.
-- **Øwersæt:** rigsdansk → synnejysk (regelbaseret, i browseren), og synnejysk → rigsdansk oe for oe.
+- **Æwersæt:** rigsdansk → synnejysk (regelbaseret, i browseren), og synnejysk → rigsdansk oe for oe.
 - **MojnBot:** hvert opslag har en knap, der åbner MojnBot med spørgsmålet stillet (`?q=Hvad betyder kåe?`).
 - **Ret elle foreslå:** sender et forslag til MojnBots Cloudflare-worker (`/feedback`, gemmes i KV).
 

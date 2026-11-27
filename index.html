@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Sønderjysk Ordbog – slå synnejyske oe op å øwersæt</title>
-  <meta name="description" content="Sønderjysk–dansk ordbog med oversætter. Slå synnejyske oe op, elle øwersæt din sætning tæ synnejysk.">
+  <title>Sønderjysk Ordbog – slå synnejyske oe op å æwersæt</title>
+  <meta name="description" content="Sønderjysk–dansk ordbog med oversætter. Slå synnejyske oe op, elle æwersæt din sætning tæ synnejysk.">
   <meta name="theme-color" content="#f6f1e6">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta property="og:title" content="Sønderjysk Ordbog">
-  <meta property="og:description" content="Slå synnejyske oe op, elle øwersæt din sætning tæ synnejysk.">
+  <meta property="og:description" content="Slå synnejyske oe op, elle æwersæt din sætning tæ synnejysk.">
   <link rel="stylesheet" href="css/stil.css?v=3">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Sønderjysk Ordbog</span></a>
     <nav class="faner" aria-label="Sider">
       <a href="#ordbog" data-fane="ordbog">Ordbog</a>
-      <a href="#oversaet" data-fane="oversaet">Øwersæt</a>
+      <a href="#oversaet" data-fane="oversaet">Æwersæt</a>
       <a href="#om" data-fane="om">Om æ sproch</a>
       <a class="mojnbot-knap" href="https://folmerfestersen.github.io/MojnBot/" title="Snak mæ MojnBot">
         <img src="https://folmerfestersen.github.io/MojnBot/assets/logo.svg?v=3" alt="" width="22" height="22"><span>Snak mæ MojnBot</span>
@@ -26,7 +26,7 @@
 
   <div class="helt">
     <div class="ordmaerke"><span>Sønderjysk Ordbog</span></div>
-    <p class="under">Æ ordboch samle æ oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle øwersæt en hel sætning. <span id="antal"></span></p>
+    <p class="under">Æ ordboch samle æ oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle æwersæt en hel sætning. <span id="antal"></span></p>
     <form class="soeg" id="soegForm" role="search">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="soeg" type="search" placeholder="Søg efter et oe, fx dave, kåe elle trillebør" autocomplete="off" spellcheck="false" aria-label="Søg i æ ordboch">
@@ -55,8 +55,8 @@
     <!-- ØWERSÆT -->
     <section id="fane-oversaet" class="fane" hidden>
       <div class="kort kort-titel">
-        <h1>Øwersæt</h1>
-        <p>Skriw en sætning, så øwersætte vi den mæ det samme. Det sker her å æ side, uden AI.</p>
+        <h1>Æwersæt</h1>
+        <p>Skriw en sætning, så æwersætte vi den mæ det samme. Det sker her å æ side, uden AI.</p>
       </div>
       <div class="retning" role="tablist">
         <button type="button" data-retning="da" class="valgt">Rigsdansk → Synnejysk</button>
@@ -78,7 +78,7 @@
         </div>
       </div>
       <div id="ordForOrd" class="ord-for-ord"></div>
-      <p class="note">Æ øwersætter kende ca. <span id="antalOversaet">mange</span> oe å bruge synnejyske regler som "æ" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.</p>
+      <p class="note">Æ æwersætter kende ca. <span id="antalOversaet">mange</span> oe å bruge synnejyske regler som "æ" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.</p>
     </section>
 
     <!-- OM SPROGET -->
@@ -145,6 +145,6 @@
   <div id="toast" role="status"></div>
 
   <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js?v=32"></script>
-  <script src="js/ordbog.js?v=6"></script>
+  <script src="js/ordbog.js?v=7"></script>
 </body>
 </html>

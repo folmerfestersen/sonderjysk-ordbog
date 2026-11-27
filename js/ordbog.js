@@ -58,6 +58,8 @@
     for (const o of efterOrd.values()) {
       const d = det[o.ord] || {};
       o.klasse = KLASSER[d.k] || d.k || "";
+      o.navn = d.k === "egennavn";
+      o.vis = o.navn ? stort(o.ord) : o.ord;
       o.eks = d.e || ""; o.eksDa = d.d || "";
       o.kilde = d.s && data.kilder && data.kilder[d.s] ? data.kilder[d.s] : null;
       o.varianter = (d.v || []).map(norm).filter(v => v && v !== o.ord);
@@ -91,14 +93,15 @@
   }
 
   /* ---------- Kort opslag i listen ---------- */
+  const stort = t => t.split(/(\s+|-)/).map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("");
   const ordLink = o => "#oe/" + encodeURIComponent(o.ord);
   function opslagHTML(o, q = "") {
     const bet = betydninger(o);
     return `
       <li class="opslag kompakt" id="${slug(o.ord)}">
         <a class="opslag-link" href="${ordLink(o)}">
-          <span class="opslagsord lille">${fremhaev(o.ord, q)}</span>
-          ${o.varianter.length ? `<span class="varianter">(${o.varianter.slice(0, 3).map(v => fremhaev(v, q)).join(", ")})</span>` : ""}
+          <span class="opslagsord lille">${o.navn ? esc(o.vis) : fremhaev(o.ord, q)}</span>
+          ${o.varianter.length ? `<span class="varianter">(${o.varianter.slice(0, 3).map(v => o.navn ? esc(stort(v)) : fremhaev(v, q)).join(", ")})</span>` : ""}
           ${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
           <span class="kort-bet">${fremhaev(bet.join("; "), q)}</span>
         </a>
@@ -115,10 +118,10 @@
     artikel.innerHTML = `
       <div class="opslag">
         <div class="opslag-top">
-          <h1 class="opslagsord">${esc(o.ord)}</h1>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
+          <h1 class="opslagsord">${esc(o.vis)}</h1>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
           <div class="felter">
-            ${o.varianter.length ? `<div class="felt-række"><span class="mærke">Skrives også</span><span class="vaerdi">${o.varianter.map(v => efterOrd.has(v) ? `<a href="#oe/${encodeURIComponent(v)}">${esc(v)}</a>` : `<i>${esc(v)}</i>`).join(", ")}</span></div>` : ""}
-            ${o.kilde ? `<div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi"><a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a></span></div>` : ""}
+            ${o.varianter.length ? `<div class="felt-række"><span class="mærke">Skrives også</span><span class="vaerdi">${o.varianter.map(v => efterOrd.has(v) ? `<a href="#oe/${encodeURIComponent(v)}">${esc(o.navn ? stort(v) : v)}</a>` : `<i>${esc(o.navn ? stort(v) : v)}</i>`).join(", ")}</span></div>` : ""}
+            ${o.kilde ? `<div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</span></div>` : ""}
             ${dansk.length ? `<div class="felt-række"><span class="mærke">Også</span><span class="vaerdi">${dansk.map(esc).join(", ")}</span></div>` : ""}
             ${o.synonymer.length ? `<div class="felt-række"><span class="mærke">Synonymer</span><span class="vaerdi">${o.synonymer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join(", ")}</span></div>` : ""}
           </div>
@@ -127,7 +130,7 @@
         ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
-          <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Snak mæ MojnBot om "${esc(o.ord)}"</a>
+          <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Snak mæ MojnBot om "${esc(o.vis)}"</a>
           <button type="button" class="lille-knap" data-del="${esc(o.ord)}">Del</button>
           <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">Ret elle foreslå</button>
           <a class="lille-knap" href="#ordbog">← Tebach tæ æ ordboch</a>
@@ -136,21 +139,21 @@
     artikel.hidden = false;
     $("dagensKort").hidden = true; $("bogstavKort").hidden = true;
     status.textContent = ""; chips.innerHTML = ""; liste.innerHTML = "";
-    document.title = `${o.ord} – Sønderjysk Ordbog`;
+    document.title = `${o.vis} – Sønderjysk Ordbog`;
     window.scrollTo(0, 0);
   }
   function skjulArtikel() {
     if (artikel.hidden) return;
     artikel.hidden = true; $("bogstavKort").hidden = false;
     if ($("dagens").innerHTML) $("dagensKort").hidden = false;
-    document.title = "Sønderjysk Ordbog – slå synnejyske oe op å øwersæt";
+    document.title = "Sønderjysk Ordbog – slå synnejyske oe op å æwersæt";
   }
 
   function vis(liste_, q, overskrift) {
     skjulArtikel();
     status.textContent = overskrift;
     chips.innerHTML = liste_.length > 1 && liste_.length <= 40
-      ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.ord)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
+      ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.vis)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
       : "";
     liste.innerHTML = liste_.slice(0, 80).map(o => opslagHTML(o, q)).join("");
     if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">Viser æ føeste 80. Søg mere præcist for å finne resten.</p>`);
@@ -224,7 +227,7 @@
     let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const o = efterOrd.get(norm(ord[h % ord.length]));
     if (!o) return;
-    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.ord)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
+    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.vis)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
     $("dagensKort").hidden = false;
   }
 
@@ -253,7 +256,7 @@
     }
   });
 
-  /* ---------- Øwersæt ---------- */
+  /* ---------- Æwersæt ---------- */
   const fra = $("fra"), til = $("til"), ordForOrd = $("ordForOrd");
   let retning = "da";
   const EKSEMPLER = [
