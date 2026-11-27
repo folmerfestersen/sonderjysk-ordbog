@@ -59,6 +59,7 @@
       const d = det[o.ord] || {};
       o.klasse = KLASSER[d.k] || d.k || "";
       o.eks = d.e || ""; o.eksDa = d.d || "";
+      o.kilde = d.s && data.kilder && data.kilder[d.s] ? data.kilder[d.s] : null;
       o.varianter = (d.v || []).map(norm).filter(v => v && v !== o.ord);
     }
     for (const o of efterOrd.values()) for (const v of o.varianter) if (!efterOrd.has(v) && !efterVariant.has(v)) efterVariant.set(v, o);
@@ -117,6 +118,7 @@
           <h1 class="opslagsord">${esc(o.ord)}</h1>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
           <div class="felter">
             ${o.varianter.length ? `<div class="felt-række"><span class="mærke">Skrives også</span><span class="vaerdi">${o.varianter.map(v => efterOrd.has(v) ? `<a href="#oe/${encodeURIComponent(v)}">${esc(v)}</a>` : `<i>${esc(v)}</i>`).join(", ")}</span></div>` : ""}
+            ${o.kilde ? `<div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi"><a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a></span></div>` : ""}
             ${dansk.length ? `<div class="felt-række"><span class="mærke">Også</span><span class="vaerdi">${dansk.map(esc).join(", ")}</span></div>` : ""}
             ${o.synonymer.length ? `<div class="felt-række"><span class="mærke">Synonymer</span><span class="vaerdi">${o.synonymer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join(", ")}</span></div>` : ""}
           </div>
