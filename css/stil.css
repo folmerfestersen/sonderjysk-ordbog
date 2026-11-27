@@ -136,3 +136,19 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 #dagens .eksempel { font-size: 1.05rem; color: var(--graa); }
 #artikel .opslagsord { font-size: clamp(3rem, 10vw, 5.5rem); }
 #artikel .sektion .chips { margin: 0; }
+.varianter { color: var(--graa); font-size: .95rem; }
+.varianter mark { background: color-mix(in srgb, var(--gul) 45%, transparent); color: inherit; }
+
+/* Om sproget */
+.om h1 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; margin: 0 0 .3rem; }
+.om h2 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 1.6rem 0 .4rem; }
+.om p, .om li { font-size: 1.02rem; max-width: 68ch; }
+.om .ingress { font-size: 1.15rem; color: var(--graa); }
+.om sup a { color: var(--rød); text-decoration: none; font-size: .75em; padding: 0 .1em; }
+.om .traek { display: grid; gap: .7rem; margin: .8rem 0; padding: 0; list-style: none; }
+.om .traek li { background: var(--side); border-radius: .6rem; padding: .7rem 1rem; max-width: none; }
+.om .traek b { font-family: var(--serif); color: var(--rød); font-weight: 400; font-size: 1.15rem; display: block; }
+.om .kilder { font-size: .9rem; color: var(--graa); padding-left: 1.3rem; }
+.om .kilder li { margin: .3rem 0; font-size: .9rem; }
+.om .kilder a { color: var(--navy); }
+@media (prefers-color-scheme: dark) { .om .kilder a { color: var(--lyseblå); } }
