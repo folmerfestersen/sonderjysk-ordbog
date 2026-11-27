@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Æ Synnejysk Ordbog</title>
+  <meta name="description" content="Sønderjysk–dansk ordbog med oversætter. Slå synnejyske oe op, elle øwersæt din sætning tæ synnejysk.">
+  <meta name="theme-color" content="#f6f1e6">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta property="og:title" content="Æ Synnejysk Ordbog">
+  <meta property="og:description" content="Slå synnejyske oe op, elle øwersæt din sætning tæ synnejysk.">
+  <link rel="stylesheet" href="css/stil.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="36" height="36"><span>Æ Synnejysk Ordbog</span></a>
+    <nav class="faner" aria-label="Sider">
+      <a href="#ordbog" data-fane="ordbog">Ordbog</a>
+      <a href="#oversaet" data-fane="oversaet">Øwersæt</a>
+      <a class="mojnbot-knap" href="https://folmerfestersen.github.io/MojnBot/" title="Snak mæ MojnBot">
+        <img src="https://folmerfestersen.github.io/MojnBot/assets/logo.svg?v=3" alt="" width="22" height="22"><span>Snak mæ MojnBot</span>
+      </a>
+    </nav>
+  </header>
+
+  <div class="helt">
+    <div class="ordmaerke"><span>Æ Synnejysk Ordbog</span><small>Affenrå-egnen å omegn</small></div>
+    <p class="under">Æ Synnejysk Ordbog samle de oe, vi bruge synnen for æ Kongeå. Slå op på synnejysk elle rigsdansk, elle øwersæt en hel sætning. <span id="antal"></span></p>
+    <form class="soeg" id="soegForm" role="search">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="soeg" type="search" placeholder="Søg efter et oe, fx dave, kåe elle trillebør" autocomplete="off" spellcheck="false" aria-label="Søg i ordbogen">
+    </form>
+  </div>
+
+  <main>
+    <!-- ORDBOG -->
+    <section id="fane-ordbog" class="fane">
+      <div class="kort" id="dagensKort" hidden>
+        <div class="kort-mærke">Dagens oe</div>
+        <div id="dagens"></div>
+      </div>
+
+      <div class="kort">
+        <div class="kort-mærke">Bla i ordbogen</div>
+        <div class="bogstaver" id="bogstaver" role="toolbar" aria-label="Bogstaver"></div>
+      </div>
+
+      <p class="status" id="status"></p>
+      <div class="chips" id="chips"></div>
+      <ul class="liste" id="liste"></ul>
+    </section>
+
+    <!-- ØWERSÆT -->
+    <section id="fane-oversaet" class="fane" hidden>
+      <div class="kort kort-titel">
+        <h1>Øwersæt</h1>
+        <p>Skriw en sætning, så øwersætte vi den mæ det samme. Det sker her på æ side, uden AI.</p>
+      </div>
+      <div class="retning" role="tablist">
+        <button type="button" data-retning="da" class="valgt">Rigsdansk → Synnejysk</button>
+        <button type="button" data-retning="sj">Synnejysk → Rigsdansk</button>
+      </div>
+      <div class="oversaetter">
+        <div class="felt">
+          <label class="mærke" for="fra" id="fraLabel">Rigsdansk</label>
+          <textarea id="fra" rows="5" placeholder="Jeg vil gerne have en kop kaffe og et stykke kage"></textarea>
+          <div class="felt-bund"><button type="button" class="lille-knap" id="eksempel">Prøv et eksempel</button></div>
+        </div>
+        <div class="felt resultat">
+          <label class="mærke" id="tilLabel">Synnejysk</label>
+          <div id="til" class="til" aria-live="polite"></div>
+          <div class="felt-bund">
+            <button type="button" class="lille-knap" id="kopier">Kopiér</button>
+            <a class="lille-knap mojn" id="spoergMojn" href="https://folmerfestersen.github.io/MojnBot/" target="_blank" rel="noopener">Snak videre mæ MojnBot ☕</a>
+          </div>
+        </div>
+      </div>
+      <div id="ordForOrd" class="ord-for-ord"></div>
+      <p class="note">Øwersætteren kende ca. <span id="antalOversaet">mange</span> oe å bruge synnejyske regler som "æ" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.</p>
+    </section>
+  </main>
+
+  <footer class="bund">
+    <p>Bygget mæ snaps i æ kaffe · Samme oe som <a href="https://folmerfestersen.github.io/MojnBot/">MojnBot</a> · <a href="https://github.com/folmerfestersen/ordbog" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
+
+  <div id="toast" role="status"></div>
+
+  <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js"></script>
+  <script src="js/ordbog.js?v=1"></script>
+</body>
+</html>
