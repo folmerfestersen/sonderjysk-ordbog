@@ -78,7 +78,7 @@
       if (!efterDansk.has(d)) efterDansk.set(d, []);
       efterDansk.get(d).push(o);
     }
-    $("antal").textContent = `Ordbogen rumme ${opslag.length.toLocaleString("da-DK")} opslag.`;
+    $("antal").textContent = `Æ ordboch hæ ${opslag.length.toLocaleString("da-DK")} opslag.`;
     $("antalOversaet").textContent = Object.keys(data.oversaet || {}).length.toLocaleString("da-DK");
   }
 
@@ -130,7 +130,7 @@
           <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Snak mæ MojnBot om "${esc(o.ord)}"</a>
           <button type="button" class="lille-knap" data-del="${esc(o.ord)}">Del</button>
           <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">Ret elle foreslå</button>
-          <a class="lille-knap" href="#ordbog">← Tebach tæ ordbogen</a>
+          <a class="lille-knap" href="#ordbog">← Tebach tæ æ ordboch</a>
         </div>
       </div>`;
     artikel.hidden = false;
@@ -153,7 +153,7 @@
       ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.ord)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
       : "";
     liste.innerHTML = liste_.slice(0, 80).map(o => opslagHTML(o, q)).join("");
-    if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">Viser de føeste 80. Søg mere præcist for å finne resten.</p>`);
+    if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">Viser æ føeste 80. Søg mere præcist for å finne resten.</p>`);
   }
 
   /* ---------- Søgning ---------- */
@@ -189,7 +189,7 @@
   function tilfaeldige() {
     const pulje = [...opslag].filter(o => o.betydning);
     for (let i = pulje.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pulje[i], pulje[j]] = [pulje[j], pulje[i]]; }
-    vis(pulje.slice(0, 6), "", "Tilfældige oe fra ordbogen");
+    vis(pulje.slice(0, 6), "", "Tilfældige oe fra æ ordboch");
   }
 
   /* ---------- A–Å ---------- */
@@ -237,13 +237,13 @@
       try {
         if (navigator.share) { await navigator.share({ title: `${ord} – Sønderjysk Ordbog`, url }); return; }
       } catch (err) { if (err.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(url); toast("Linket æ kopieret"); } catch (_) { prompt("Kopiér linket:", url); }
+      try { await navigator.clipboard.writeText(url); toast("Æ link æ kopieret"); } catch (_) { prompt("Kopiér linket:", url); }
       return;
     }
     const ret = e.target.closest("[data-ret]");
     if (ret) {
       const ord = ret.dataset.ret;
-      const forslag = prompt(`Hvad betyder "${ord}", elle hvordan skal det staves? Skriv det her, så kigger vi på det.`);
+      const forslag = prompt(`Hva betye "${ord}", elle hvodan ska det staves? Skriw det hee, så kikke vi å det.`);
       if (!forslag || !forslag.trim()) return;
       fetch(WORKER + "/feedback", {
         method: "POST", headers: { "content-type": "application/json" },
@@ -322,7 +322,7 @@
   });
   $("kopier").addEventListener("click", async () => {
     if (!til.textContent) return;
-    try { await navigator.clipboard.writeText(til.textContent); toast("Kopieret!"); } catch (_) {}
+    try { await navigator.clipboard.writeText(til.textContent); toast("Æ tekst æ kopieret!"); } catch (_) {}
   });
 
   /* ---------- Faner og links (#oversaet, #oe/kåe) ---------- */
@@ -363,7 +363,7 @@
     try {
       data = await (await fetch(DATA_URL, { cache: "no-cache" })).json();
     } catch (e) {
-      status.textContent = "Kunne it hente ordbogen. Præw igen om lidt.";
+      status.textContent = "Ku it hent æ ordboch. Præw igen om lidt.";
       return;
     }
     if (typeof Oversaetter !== "undefined") Oversaetter.setOrdbog(data);
