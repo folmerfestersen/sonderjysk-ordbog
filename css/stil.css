@@ -161,3 +161,19 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .om .kilder li { margin: .3rem 0; font-size: .9rem; }
 .om .kilder a { color: var(--navy); }
 @media (prefers-color-scheme: dark) { .om .kilder a { color: var(--lyseblå); } }
+
+/* Foreslå et oe */
+.foreslaa-knap { margin-top: 1rem; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .4rem 1rem; font: inherit; font-size: .9rem; cursor: pointer; }
+.foreslaa-knap:hover { background: rgba(255,255,255,.1); border-color: var(--gul); }
+#forslagDlg { border: 0; border-radius: 14px; padding: 0; width: min(520px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+#forslagDlg::backdrop { background: rgba(11,42,74,.55); }
+#forslagForm { padding: 1.4rem 1.5rem 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
+#forslagForm h2 { margin: 0; font-family: var(--serif); color: var(--navy); }
+.dlg-intro { margin: 0 0 .2rem; color: #57534e; font-size: .92rem; }
+#forslagForm label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; font-weight: 600; color: #44403c; }
+#forslagForm input, #forslagForm textarea { font: inherit; font-weight: 400; font-size: .98rem; padding: .55rem .7rem; border: 1px solid #d6d3d1; border-radius: 8px; }
+#forslagForm input:focus, #forslagForm textarea:focus { outline: 2px solid var(--gul); border-color: var(--gul); }
+#forslagForm input[readonly] { background: #f5f5f4; color: #57534e; }
+.dlg-fejl { margin: 0; color: #b91c1c; font-size: .88rem; min-height: 1em; }
+.dlg-knapper { display: flex; justify-content: flex-end; gap: .5rem; }
+.lille-knap.primaer { background: var(--navy); color: #fff; border-color: var(--navy); }

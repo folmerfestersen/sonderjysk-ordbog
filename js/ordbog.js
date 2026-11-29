@@ -45,6 +45,22 @@
     link_kop: ["Æ link æ kopieret", "Linket er kopieret"],
     tekst_kop: ["Æ tekst æ kopieret!", "Teksten er kopieret!"],
     henter: ["Henter æ oe…", "Henter ordene…"],
+    nyt_knap: ["＋ Foreslå et oe", "＋ Foreslå et ord"],
+    f_ord: ["Æ oe å synnejysk", "Ordet på sønderjysk"],
+    f_bet: ["Hva betye det å rigsdansk?", "Hvad betyder det på rigsdansk?"],
+    f_stav: ["Anne måe å stav det (valgfrit)", "Andre måder at stave det på (valgfrit)"],
+    f_eks: ["En sætning mæ æ oe (valgfrit)", "En sætning med ordet (valgfrit)"],
+    f_egn: ["Wo saje man det? (valgfrit)", "Hvor siger man det? (valgfrit)"],
+    f_kom: ["Nau andet? (valgfrit)", "Andet? (valgfrit)"],
+    f_annuller: ["Fortryd", "Fortryd"],
+    f_send: ["Send", "Send"],
+    f_titel_nyt: ["Foreslå et oe", "Foreslå et ord"],
+    f_titel_ret: [w => `Ret elle foreslå: ${w}`, w => `Ret eller foreslå: ${w}`],
+    f_intro_nyt: ["Mangle der et oe? Skriw det hee, så kikke vi å det, før det kommer i æ ordboch.", "Mangler der et ord? Skriv det her, så kigger vi på det, før det kommer i ordbogen."],
+    f_intro_ret: ["Skriw kun det, der ska rettes elle tilføjes, fx en anne stavemåe.", "Skriv kun det, der skal rettes eller tilføjes, fx en anden stavemåde."],
+    f_mangler_ord: ["Skriw æ oe å synnejysk.", "Skriv ordet på sønderjysk."],
+    f_mangler_bet: ["Skriw, hva æ oe betye.", "Skriv, hvad ordet betyder."],
+    f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
     fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
   };
   let sprog = "sj";
@@ -297,16 +313,40 @@
       return;
     }
     const ret = e.target.closest("[data-ret]");
-    if (ret) {
-      const ord = ret.dataset.ret;
-      const forslag = prompt(t("forslag", ord));
-      if (!forslag || !forslag.trim()) return;
-      fetch(WORKER + "/feedback", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ bruger: "[ORDBOG] " + ord, svar: forslag.trim().slice(0, 1000), kilde: "ordbog", sprog: navigator.language })
-      }).catch(() => {});
-      toast(t("tak"));
-    }
+    if (ret) aabnForslag(find(ret.dataset.ret) ? "ret" : "nyt", ret.dataset.ret);
+  });
+
+  /* ---------- Foreslå et oe / ret et opslag ---------- */
+  const dlg = $("forslagDlg");
+  let forslagMode = "nyt", forslagOrd = "";
+  function aabnForslag(mode, ord = "") {
+    forslagMode = mode; forslagOrd = ord;
+    $("forslagTitel").textContent = mode === "ret" ? t("f_titel_ret", ord) : t("f_titel_nyt");
+    $("forslagIntro").textContent = mode === "ret" ? t("f_intro_ret") : t("f_intro_nyt");
+    ["fOrd", "fBet", "fStav", "fEks", "fEgn", "fKom"].forEach(id => { $(id).value = ""; });
+    $("fOrd").value = ord; $("fOrd").readOnly = mode === "ret";
+    $("forslagFejl").textContent = "";
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    (mode === "ret" ? $("fBet") : (ord ? $("fBet") : $("fOrd"))).focus();
+  }
+  function lukForslag() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+  $("foreslaaNyt").addEventListener("click", () => aabnForslag("nyt", soeg.value.trim() && !find(soeg.value) ? norm(soeg.value) : ""));
+  $("forslagAnnuller").addEventListener("click", lukForslag);
+  $("forslagForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const ord = v("fOrd");
+    if (!ord) { $("forslagFejl").textContent = t("f_mangler_ord"); return; }
+    if (forslagMode === "nyt" && !v("fBet")) { $("forslagFejl").textContent = t("f_mangler_bet"); return; }
+    const dele = [["Betydning", v("fBet")], ["Stavemåder", v("fStav")], ["Eksempel", v("fEks")], ["Egn", v("fEgn")], ["Kommentar", v("fKom")]]
+      .filter(([, x]) => x).map(([n, x]) => `${n}: ${x}`);
+    if (!dele.length) { $("forslagFejl").textContent = t("f_mangler_nau"); return; }
+    fetch(WORKER + "/feedback", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ bruger: (forslagMode === "nyt" ? "[ORDBOG NYT] " : "[ORDBOG] ") + ord.slice(0, 80), svar: dele.join("\n").slice(0, 2000), kilde: "ordbog", sprog: navigator.language })
+    }).catch(() => {});
+    lukForslag();
+    toast(t("tak"));
   });
 
   /* ---------- Æwersæt ---------- */
