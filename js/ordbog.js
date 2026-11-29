@@ -62,6 +62,7 @@
     f_mangler_ord: ["Skriw æ oe å synnejysk.", "Skriv ordet på sønderjysk."],
     f_mangler_bet: ["Skriw, hva æ oe betye.", "Skriv, hvad ordet betyder."],
     f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
+    egn: ["Wo saje man det", "Hvor siger man det"],
     fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
   };
   let sprog = "sj";
@@ -131,6 +132,7 @@
       o.navn = d.k === "egennavn";
       o.vis = o.navn ? stort(o.ord) : o.ord;
       o.eks = d.e || ""; o.eksDa = d.d || "";
+      o.egn = d.eg || "";
       o.kilde = d.s && data.kilder && data.kilder[d.s] ? data.kilder[d.s] : null;
       o.varianter = (d.v || []).map(norm).filter(v => v && v !== o.ord);
     }
@@ -191,6 +193,7 @@
           <h1 class="opslagsord">${esc(o.vis)}</h1>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}
           <div class="felter">
             ${o.varianter.length ? `<div class="felt-række"><span class="mærke">Skrives også</span><span class="vaerdi">${o.varianter.map(v => efterOrd.has(v) ? `<a href="#oe/${encodeURIComponent(v)}">${esc(o.navn ? stort(v) : v)}</a>` : `<i>${esc(o.navn ? stort(v) : v)}</i>`).join(", ")}</span></div>` : ""}
+            ${o.egn ? `<div class="felt-række"><span class="mærke">${t("egn")}</span><span class="vaerdi">${esc(o.egn)}</span></div>` : ""}
             ${o.kilde ? `<div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</span></div>` : ""}
             ${dansk.length ? `<div class="felt-række"><span class="mærke">Også</span><span class="vaerdi">${dansk.map(esc).join(", ")}</span></div>` : ""}
             ${o.synonymer.length ? `<div class="felt-række"><span class="mærke">Synonymer</span><span class="vaerdi">${o.synonymer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join(", ")}</span></div>` : ""}
