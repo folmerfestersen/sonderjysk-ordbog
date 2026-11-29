@@ -29,6 +29,15 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .faner .mojnbot-knap img { background: #fff; border-radius: 50%; }
 @media (max-width: 620px) { .faner { width: 100%; justify-content: space-between; } .faner .mojnbot-knap span { font-size: .85rem; } }
 
+/* Sprogvælger */
+.sprogvalg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px; font-size: .85rem; }
+.sprogvalg button { position: relative; z-index: 1; background: none; border: 0; color: #fff; font: inherit; font-weight: 600; padding: .3rem .8rem; border-radius: 999px; cursor: pointer; transition: color .2s; }
+.sprogvalg button[aria-checked="true"] { color: var(--navy); }
+.sprogvalg .knop { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: var(--gul); border-radius: 999px; transition: transform .25s ease; }
+.sprogvalg.da .knop { transform: translateX(100%); }
+.sprogvalg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 620px) { .sprogvalg { order: 3; margin: 0 auto; } }
+
 /* Helt (navy band med søgning) */
 .helt { background: var(--navy); color: #fff; text-align: center; padding: 2.4rem 1rem 2.8rem; border-top: 1px solid rgba(255,255,255,.12); }
 .ordmaerke { display: inline-flex; flex-direction: column; align-items: center; margin-bottom: 1rem; }

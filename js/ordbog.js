@@ -8,6 +8,59 @@
 
   const $ = id => document.getElementById(id);
   const soeg = $("soeg"), liste = $("liste"), status = $("status"), chips = $("chips");
+
+  /* ---------- Sprog: synnejysk eller rigsdansk ---------- */
+  const TXT = {
+    fane_oversaet: ["Æwersæt", "Oversæt"],
+    fane_om: ["Om æ sproch", "Om sproget"],
+    snak_mojn: ["Snak mæ MojnBot", "Snak med MojnBot"],
+    intro: ["Æ ordboch samle æ oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle æwersæt en hel sætning.", "Ordbogen samler de ord, vi bruger syd for Kongeåen. Slå op på sønderjysk eller rigsdansk, eller oversæt en hel sætning."],
+    soeg_ph: ["Søg efter et oe, fx dave, kåe elle trillebør", "Søg efter et ord, fx dave, kåe eller trillebør"],
+    soeg_aria: ["Søg i æ ordboch", "Søg i ordbogen"],
+    dagens: ["Dagens oe", "Dagens ord"],
+    bla: ["Bla i æ ordboch", "Bladr i ordbogen"],
+    ov_intro: ["Skriw en sætning, så æwersætte vi den mæ det samme. Det sker her å æ side, uden AI.", "Skriv en sætning, så oversætter vi den med det samme. Det sker her på siden, uden AI."],
+    retning_da: ["Rigsdansk → Synnejysk", "Rigsdansk → Sønderjysk"],
+    retning_sj: ["Synnejysk → Rigsdansk", "Sønderjysk → Rigsdansk"],
+    snak_videre: ["Snak videre mæ MojnBot ☕", "Snak videre med MojnBot ☕"],
+    ov_note1: ["Æ æwersætter kende ca.", "Oversætteren kender ca."],
+    ov_note2: ["oe å bruge synnejyske regler som \"æ\" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.", "ord og bruger sønderjyske regler som \"æ\" foran i stedet for -en/-et. Den er ikke perfekt, så brug den med et gran salt."],
+    lyt: ["Lyt å læs mere", "Lyt og læs mere"],
+    bund: ["Bygget mæ snaps i æ kaffe · Samme oe som", "Bygget med snaps i kaffen · Samme ord som"],
+    titel: ["Sønderjysk Ordbog – slå synnejyske oe op å æwersæt", "Sønderjysk Ordbog – slå sønderjyske ord op og oversæt"],
+    antal: [n => `Æ ordboch hæ ${n} opslag.`, n => `Ordbogen har ${n} opslag.`],
+    lbl_sj: ["Synnejysk", "Sønderjysk"],
+    snak_om: [w => `Snak mæ MojnBot om "${w}"`, w => `Snak med MojnBot om "${w}"`],
+    del: ["Del", "Del"],
+    ret: ["Ret elle foreslå", "Ret eller foreslå"],
+    tebach: ["← Tebach tæ æ ordboch", "← Tilbage til ordbogen"],
+    viser80: ["Viser æ føeste 80. Søg mere præcist for å finne resten.", "Viser de første 80. Søg mere præcist for at finde resten."],
+    ukendt: ["Det oe kende vi it endnu. Kende do det? Så hjælp wos mæ å skriw det ind.", "Det ord kender vi ikke endnu. Kender du det? Så hjælp os med at skrive det ind."],
+    spoerg: ["Spøe MojnBot", "Spørg MojnBot"],
+    tilfaeldige: ["Tilfældige oe fra æ ordboch", "Tilfældige ord fra ordbogen"],
+    paa: [(n, b) => `${n} oe å ${b}`, (n, b) => `${n} ord på ${b}`],
+    oe: [n => `${n} oe`, n => `${n} ord`],
+    forslag: [w => `Hva betye "${w}", elle hvodan ska det staves? Skriw det hee, så kikke vi å det.`, w => `Hvad betyder "${w}", eller hvordan staves det? Skriv det her, så kigger vi på det.`],
+    tak: ["Mange tak! Vi kigge på det.", "Mange tak! Vi kigger på det."],
+    link_kop: ["Æ link æ kopieret", "Linket er kopieret"],
+    tekst_kop: ["Æ tekst æ kopieret!", "Teksten er kopieret!"],
+    henter: ["Henter æ oe…", "Henter ordene…"],
+    fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
+  };
+  let sprog = "sj";
+  try { if (localStorage.getItem("ordbog-sprog") === "da") sprog = "da"; } catch (_) {}
+  const t = (k, ...a) => { const v = TXT[k][sprog === "da" ? 1 : 0]; return typeof v === "function" ? v(...a) : v; };
+  function anvendSprog() {
+    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+    document.querySelectorAll("[data-t-ph]").forEach(el => { el.placeholder = t(el.dataset.tPh); });
+    document.querySelectorAll("[data-t-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.tAria)); });
+    document.querySelectorAll("[data-t-title]").forEach(el => { el.title = t(el.dataset.tTitle); });
+    const valg = document.querySelector(".sprogvalg");
+    if (valg) {
+      valg.classList.toggle("da", sprog === "da");
+      valg.querySelectorAll("[data-sprog]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.sprog === sprog)));
+    }
+  }
   let data = { oversaet: {}, gloser: {} };
   let opslag = [];            // [{ ord, betydning, dansk: [] }]
   const efterOrd = new Map(); // synnejysk oe -> opslag
@@ -80,7 +133,7 @@
       if (!efterDansk.has(d)) efterDansk.set(d, []);
       efterDansk.get(d).push(o);
     }
-    $("antal").textContent = `Æ ordboch hæ ${opslag.length.toLocaleString("da-DK")} opslag.`;
+    $("antal").textContent = t("antal", opslag.length.toLocaleString("da-DK"));
     $("antalOversaet").textContent = Object.keys(data.oversaet || {}).length.toLocaleString("da-DK");
   }
 
@@ -130,10 +183,10 @@
         ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
-          <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Snak mæ MojnBot om "${esc(o.vis)}"</a>
-          <button type="button" class="lille-knap" data-del="${esc(o.ord)}">Del</button>
-          <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">Ret elle foreslå</button>
-          <a class="lille-knap" href="#ordbog">← Tebach tæ æ ordboch</a>
+          <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${esc(t("snak_om", o.vis))}</a>
+          <button type="button" class="lille-knap" data-del="${esc(o.ord)}">${t("del")}</button>
+          <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">${t("ret")}</button>
+          <a class="lille-knap" href="#ordbog">${t("tebach")}</a>
         </div>
       </div>`;
     artikel.hidden = false;
@@ -146,7 +199,7 @@
     if (artikel.hidden) return;
     artikel.hidden = true; $("bogstavKort").hidden = false;
     if ($("dagens").innerHTML) $("dagensKort").hidden = false;
-    document.title = "Sønderjysk Ordbog – slå synnejyske oe op å æwersæt";
+    document.title = t("titel");
   }
 
   function vis(liste_, q, overskrift) {
@@ -156,7 +209,7 @@
       ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.vis)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
       : "";
     liste.innerHTML = liste_.slice(0, 80).map(o => opslagHTML(o, q)).join("");
-    if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">Viser æ føeste 80. Søg mere præcist for å finne resten.</p>`);
+    if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">${t("viser80")}</p>`);
   }
 
   /* ---------- Søgning ---------- */
@@ -181,9 +234,9 @@
       status.textContent = "Ingen resultater";
       chips.innerHTML = "";
       liste.innerHTML = `<li class="opslag"><div class="opslag-top"><h2 class="opslagsord">${esc(raa)}</h2>
-        <div class="felter"><p>Det oe kende vi it endnu. Kende do det? Så hjælp wos mæ å skriw det ind.</p></div></div>
+        <div class="felter"><p>${t("ukendt")}</p></div></div>
         <div class="handl"><button type="button" class="lille-knap" data-ret="${esc(raa)}">Foreslå "${esc(raa)}"</button>
-        <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + raa + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">Spøe MojnBot</a></div></li>`;
+        <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + raa + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${t("spoerg")}</a></div></li>`;
       return;
     }
     vis(fund, q, `${fund.length} resultat${fund.length === 1 ? "" : "er"}`);
@@ -192,22 +245,22 @@
   function tilfaeldige() {
     const pulje = [...opslag].filter(o => o.betydning);
     for (let i = pulje.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pulje[i], pulje[j]] = [pulje[j], pulje[i]]; }
-    vis(pulje.slice(0, 6), "", "Tilfældige oe fra æ ordboch");
+    vis(pulje.slice(0, 6), "", t("tilfaeldige"));
   }
 
   /* ---------- A–Å ---------- */
   function bygBogstaver() {
-    const el = $("bogstaver");
+    const el = $("bogstaver"); el.innerHTML = "";
     for (const b of ALFABET) {
       const knap = document.createElement("button");
       knap.type = "button"; knap.textContent = b;
       const antal = opslag.filter(o => o.ord.startsWith(b)).length;
-      knap.disabled = !antal; knap.title = `${antal} oe`;
+      knap.disabled = !antal; knap.title = t("oe", antal);
       knap.addEventListener("click", () => {
         soeg.value = "";
         document.querySelectorAll(".bogstaver button").forEach(x => x.classList.toggle("valgt", x === knap));
         const fund = opslag.filter(o => o.ord.startsWith(b));
-        vis(fund, "", `${fund.length} oe å ${b.toUpperCase()}`);
+        vis(fund, "", t("paa", fund.length, b.toUpperCase()));
         chips.innerHTML = "";
       });
       el.appendChild(knap);
@@ -240,19 +293,19 @@
       try {
         if (navigator.share) { await navigator.share({ title: `${ord} – Sønderjysk Ordbog`, url }); return; }
       } catch (err) { if (err.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(url); toast("Æ link æ kopieret"); } catch (_) { prompt("Kopiér linket:", url); }
+      try { await navigator.clipboard.writeText(url); toast(t("link_kop")); } catch (_) { prompt("Kopiér linket:", url); }
       return;
     }
     const ret = e.target.closest("[data-ret]");
     if (ret) {
       const ord = ret.dataset.ret;
-      const forslag = prompt(`Hva betye "${ord}", elle hvodan ska det staves? Skriw det hee, så kikke vi å det.`);
+      const forslag = prompt(t("forslag", ord));
       if (!forslag || !forslag.trim()) return;
       fetch(WORKER + "/feedback", {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ bruger: "[ORDBOG] " + ord, svar: forslag.trim().slice(0, 1000), kilde: "ordbog", sprog: navigator.language })
       }).catch(() => {});
-      toast("Mange tak! Vi kigge på det.");
+      toast(t("tak"));
     }
   });
 
@@ -312,8 +365,8 @@
   document.querySelectorAll("[data-retning]").forEach(b => b.addEventListener("click", () => {
     retning = b.dataset.retning;
     document.querySelectorAll("[data-retning]").forEach(x => x.classList.toggle("valgt", x === b));
-    $("fraLabel").textContent = retning === "da" ? "Rigsdansk" : "Synnejysk";
-    $("tilLabel").textContent = retning === "da" ? "Synnejysk" : "Rigsdansk (cirka)";
+    $("fraLabel").textContent = retning === "da" ? "Rigsdansk" : t("lbl_sj");
+    $("tilLabel").textContent = retning === "da" ? t("lbl_sj") : "Rigsdansk (cirka)";
     fra.placeholder = retning === "da" ? "Jeg vil gerne have en kop kaffe og et stykke kage" : "Æ hæ spist dave å nå æ æ sat";
     if (til.textContent) fra.value = til.textContent;
     oversaet();
@@ -325,7 +378,7 @@
   });
   $("kopier").addEventListener("click", async () => {
     if (!til.textContent) return;
-    try { await navigator.clipboard.writeText(til.textContent); toast("Æ tekst æ kopieret!"); } catch (_) {}
+    try { await navigator.clipboard.writeText(til.textContent); toast(t("tekst_kop")); } catch (_) {}
   });
 
   /* ---------- Faner og links (#oversaet, #oe/kåe) ---------- */
@@ -353,6 +406,21 @@
   }
   window.addEventListener("hashchange", route);
 
+  document.querySelectorAll("[data-sprog]").forEach(b => b.addEventListener("click", () => {
+    if (sprog === b.dataset.sprog) return;
+    sprog = b.dataset.sprog;
+    try { localStorage.setItem("ordbog-sprog", sprog); } catch (_) {}
+    anvendSprog();
+    $("fraLabel").textContent = retning === "da" ? "Rigsdansk" : t("lbl_sj");
+    $("tilLabel").textContent = retning === "da" ? t("lbl_sj") : "Rigsdansk (cirka)";
+    if (!opslag.length) return;
+    $("antal").textContent = t("antal", opslag.length.toLocaleString("da-DK"));
+    bygBogstaver();
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("oe/")) route();
+    else { document.title = t("titel"); if (soeg.value.trim()) soegEfter(soeg.value); else tilfaeldige(); }
+  }));
+
   let soegTimer;
   soeg.addEventListener("input", () => {
     clearTimeout(soegTimer);
@@ -362,11 +430,12 @@
 
   /* ---------- Start ---------- */
   (async () => {
-    status.textContent = "Henter æ oe…";
+    anvendSprog();
+    status.textContent = t("henter");
     try {
       data = await (await fetch(DATA_URL, { cache: "no-cache" })).json();
     } catch (e) {
-      status.textContent = "Ku it hent æ ordboch. Præw igen om lidt.";
+      status.textContent = t("fejl");
       return;
     }
     if (typeof Oversaetter !== "undefined") Oversaetter.setOrdbog(data);
