@@ -156,7 +156,13 @@
       <label><span data-t="f_bet">Hva betye det å rigsdansk?</span><input id="fBet" maxlength="300" autocomplete="off"></label>
       <label><span data-t="f_stav">Anne måe å stav det (valgfrit)</span><input id="fStav" maxlength="200" autocomplete="off"></label>
       <label><span data-t="f_eks">En sætning mæ æ oe (valgfrit)</span><input id="fEks" maxlength="300" autocomplete="off"></label>
-      <label><span data-t="f_egn">Wo saje man det? (valgfrit)</span><input id="fEgn" maxlength="100" autocomplete="off"></label>
+      <label><span data-t="f_egn">Wo saje man det sådan? (valgfrit)</span><input id="fEgn" maxlength="100" autocomplete="off" list="egne" data-t-ph="f_egn_ph" placeholder="Fx Als, Haderslev-egnen elle Tønder"></label>
+      <datalist id="egne">
+        <option value="Hele Sønderjylland"><option value="Als"><option value="Sundeved"><option value="Broager"><option value="Sønderborg-egnen">
+        <option value="Gråsten-egnen"><option value="Aabenraa-egnen"><option value="Løjt Land"><option value="Bov/Kruså"><option value="Tinglev-egnen">
+        <option value="Haderslev-egnen"><option value="Vojens-egnen"><option value="Christiansfeld-egnen"><option value="Rødding-egnen"><option value="Gram-egnen">
+        <option value="Tønder-egnen"><option value="Højer"><option value="Rømø"><option value="Løgumkloster-egnen"><option value="Skærbæk-egnen"><option value="Sydslesvig">
+      </datalist>
       <label><span data-t="f_kom">Nau andet? (valgfrit)</span><textarea id="fKom" rows="2" maxlength="600"></textarea></label>
       <p class="dlg-fejl" id="forslagFejl" role="alert"></p>
       <div class="dlg-knapper">
@@ -169,6 +175,6 @@
   <div id="toast" role="status"></div>
 
   <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js?v=32"></script>
-  <script src="js/ordbog.js?v=10"></script>
+  <script src="js/ordbog.js?v=11"></script>
 </body>
 </html>
