@@ -206,7 +206,7 @@
     skjulArtikel();
     status.textContent = overskrift;
     chips.innerHTML = liste_.length > 1 && liste_.length <= 40
-      ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.vis)} <i>${esc((o.dansk[0] || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
+      ? liste_.map(o => `<a href="${ordLink(o)}">${esc(o.vis)} <i>${esc(((o.navn ? betydninger(o)[0] : o.dansk[0]) || betydninger(o)[0] || "").slice(0, 30))}</i></a>`).join("")
       : "";
     liste.innerHTML = liste_.slice(0, 80).map(o => opslagHTML(o, q)).join("");
     if (liste_.length > 80) liste.insertAdjacentHTML("beforeend", `<p class="note">${t("viser80")}</p>`);
