@@ -178,4 +178,4 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .dlg-knapper { display: flex; justify-content: flex-end; gap: .5rem; }
 .lille-knap.primaer { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-.kilde-felt { margin: 1rem 0 0; font-size: .9rem; }
+.kilde-tekst { margin: 0; font-size: .92rem; color: #57534e; }

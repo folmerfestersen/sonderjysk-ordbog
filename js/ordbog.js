@@ -200,7 +200,7 @@
         </div>
         ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol></div>` : ""}
         ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
-            ${o.kilde ? `<div class="felter kilde-felt"><div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</span></div></div>` : ""}
+        ${o.kilde ? `<div class="sektion"><h2>Kilde</h2><p class="kilde-tekst">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
           <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${esc(t("snak_om", o.vis))}</a>
