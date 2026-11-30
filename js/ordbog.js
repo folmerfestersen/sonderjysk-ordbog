@@ -203,7 +203,6 @@
         ${o.kilde ? `<div class="sektion"><h2>Kilde</h2><p class="kilde-tekst">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
-          <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${esc(t("snak_om", o.vis))}</a>
           <button type="button" class="lille-knap" data-del="${esc(o.ord)}">${t("del")}</button>
           <button type="button" class="lille-knap" data-ret="${esc(o.ord)}">${t("ret")}</button>
           <a class="lille-knap" href="#ordbog">${t("tebach")}</a>
@@ -255,8 +254,7 @@
       chips.innerHTML = "";
       liste.innerHTML = `<li class="opslag"><div class="opslag-top"><h2 class="opslagsord">${esc(raa)}</h2>
         <div class="felter"><p>${t("ukendt")}</p></div></div>
-        <div class="handl"><button type="button" class="lille-knap" data-ret="${esc(raa)}">Foreslå "${esc(raa)}"</button>
-        <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + raa + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${t("spoerg")}</a></div></li>`;
+        <div class="handl"><button type="button" class="lille-knap" data-ret="${esc(raa)}">Foreslå "${esc(raa)}"</button></div></li>`;
       return;
     }
     vis(fund, q, `${fund.length} resultat${fund.length === 1 ? "" : "er"}`);
@@ -388,7 +386,6 @@
         const grund = norm(s).replace(/^æ /, "");
         ordForOrd.insertAdjacentHTML("beforeend", `<a href="#oe/${encodeURIComponent(grund)}">${esc(d)} → <b>${esc(s)}</b></a>`);
       }
-      $("spoergMojn").href = mojnLink(til.textContent);
     } else {
       const ud = t.replace(ORD_RE, w => {
         const f = forklaring(w);
@@ -402,7 +399,6 @@
         sete.add(k);
         ordForOrd.insertAdjacentHTML("beforeend", `<a href="#oe/${encodeURIComponent(k)}"><b>${esc(k)}</b> = ${esc(f)}</a>`);
       }
-      $("spoergMojn").href = mojnLink(t);
     }
   }
   fra.addEventListener("input", oversaet);

@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta property="og:title" content="Sønderjysk Ordbog">
   <meta property="og:description" content="Slå synnejyske oe op, elle æwersæt din sætning tæ synnejysk.">
-  <link rel="stylesheet" href="css/stil.css?v=7">
+  <link rel="stylesheet" href="css/stil.css?v=8">
 </head>
 <body>
   <header class="top">
@@ -23,9 +23,6 @@
       <a href="#ordbog" data-fane="ordbog">Ordbog</a>
       <a href="#oversaet" data-fane="oversaet" data-t="fane_oversaet">Æwersæt</a>
       <a href="#om" data-fane="om" data-t="fane_om">Om æ sproch</a>
-      <a class="mojnbot-knap" href="https://folmerfestersen.github.io/MojnBot/" title="Snak mæ MojnBot" data-t-title="snak_mojn">
-        <img src="https://folmerfestersen.github.io/MojnBot/assets/logo.svg?v=3" alt="" width="22" height="22"><span data-t="snak_mojn">Snak mæ MojnBot</span>
-      </a>
     </nav>
   </header>
 
@@ -79,7 +76,6 @@
           <div id="til" class="til" aria-live="polite"></div>
           <div class="felt-bund">
             <button type="button" class="lille-knap" id="kopier">Kopiér</button>
-            <a class="lille-knap mojn" id="spoergMojn" href="https://folmerfestersen.github.io/MojnBot/" target="_blank" rel="noopener" data-t="snak_videre">Snak videre mæ MojnBot ☕</a>
           </div>
         </div>
       </div>
@@ -144,10 +140,6 @@
     </section>
   </main>
 
-  <footer class="bund">
-    <p><span data-t="bund">Bygget mæ snaps i æ kaffe</span></p>
-  </footer>
-
   <dialog id="forslagDlg" aria-labelledby="forslagTitel">
     <form method="dialog" id="forslagForm">
       <h2 id="forslagTitel"></h2>
@@ -175,6 +167,6 @@
   <div id="toast" role="status"></div>
 
   <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js?v=32"></script>
-  <script src="js/ordbog.js?v=14"></script>
+  <script src="js/ordbog.js?v=15"></script>
 </body>
 </html>
