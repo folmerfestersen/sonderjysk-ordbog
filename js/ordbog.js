@@ -26,7 +26,7 @@
     ov_note1: ["Æ æwersætter kende ca.", "Oversætteren kender ca."],
     ov_note2: ["oe å bruge synnejyske regler som \"æ\" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.", "ord og bruger sønderjyske regler som \"æ\" foran i stedet for -en/-et. Den er ikke perfekt, så brug den med et gran salt."],
     lyt: ["Lyt å læs mere", "Lyt og læs mere"],
-    bund: ["Bygget mæ snaps i æ kaffe · Samme oe som", "Bygget med snaps i kaffen · Samme ord som"],
+    bund: ["Bygget mæ snaps i æ kaffe", "Bygget med snaps i kaffen"],
     titel: ["Sønderjysk Ordbog – slå synnejyske oe op å æwersæt", "Sønderjysk Ordbog – slå sønderjyske ord op og oversæt"],
     antal: [n => `Æ ordboch hæ ${n} opslag.`, n => `Ordbogen har ${n} opslag.`],
     lbl_sj: ["Synnejysk", "Sønderjysk"],
@@ -194,13 +194,13 @@
           <div class="felter">
             ${o.varianter.length ? `<div class="felt-række"><span class="mærke">Skrives også</span><span class="vaerdi">${o.varianter.map(v => efterOrd.has(v) ? `<a href="#oe/${encodeURIComponent(v)}">${esc(o.navn ? stort(v) : v)}</a>` : `<i>${esc(o.navn ? stort(v) : v)}</i>`).join(", ")}</span></div>` : ""}
             ${o.egn ? `<div class="felt-række"><span class="mærke">${t("egn")}</span><span class="vaerdi">${esc(o.egn)}</span></div>` : ""}
-            ${o.kilde ? `<div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</span></div>` : ""}
             ${dansk.length ? `<div class="felt-række"><span class="mærke">Også</span><span class="vaerdi">${dansk.map(esc).join(", ")}</span></div>` : ""}
             ${o.synonymer.length ? `<div class="felt-række"><span class="mærke">Synonymer</span><span class="vaerdi">${o.synonymer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join(", ")}</span></div>` : ""}
           </div>
         </div>
         ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol></div>` : ""}
         ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
+            ${o.kilde ? `<div class="felter kilde-felt"><div class="felt-række"><span class="mærke">Kilde</span><span class="vaerdi">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</span></div></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
           <a class="lille-knap mojn" href="${mojnLink("Hvad betyder " + o.ord + "?")}" target="_blank" rel="noopener"><img src="${MOJN_IKON}" alt="">${esc(t("snak_om", o.vis))}</a>
