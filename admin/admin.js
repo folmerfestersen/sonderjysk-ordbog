@@ -4,8 +4,8 @@
 import { tilRaekker } from "./omform.js";
 
 // Samme offentlige projekt-URL og nøgle som i js/ordbog.js
-let DB_URL = "";
-let DB_KEY = "";
+let DB_URL = "https://dwpjsxfyigthwjjvcnlt.supabase.co";
+let DB_KEY = "sb_publishable_tJ9HX5wMCWvPJI0vR-3vCg_5R7ExdxT";
 if (["localhost", "127.0.0.1"].includes(location.hostname)) {   // kun til test på egen maskine
   try { const t = JSON.parse(localStorage.getItem("admin-db-test") || "null"); if (t) ({ url: DB_URL, key: DB_KEY } = t); } catch (_) {}
 }

@@ -6,8 +6,8 @@
   const WORKER = "https://mojnbot.folmerfestersen.workers.dev";
   // Databasen bag admin-dashboardet (Supabase). Nøglen (publishable/anon) er offentlig og må kun læse ordbogen,
   // sende forslag og tælle besøg. Er felterne tomme, bruges Cloudflare-workeren som før.
-  const DB_URL = "";
-  const DB_KEY = "";
+  const DB_URL = "https://dwpjsxfyigthwjjvcnlt.supabase.co";
+  const DB_KEY = "sb_publishable_tJ9HX5wMCWvPJI0vR-3vCg_5R7ExdxT";
   const db = (sti, body) => fetch(DB_URL + "/rest/v1/" + sti, {
     method: "POST", keepalive: true,
     headers: { apikey: DB_KEY, "content-type": "application/json", Prefer: "return=minimal" },
