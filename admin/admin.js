@@ -471,15 +471,9 @@ $("logListe").addEventListener("click", async e => {
 });
 
 /* ---------- Dagens oe ---------- */
-// Samme automatiske valg som på siden (js/ordbog.js) og i MojnBot, så oversigten viser det rigtige ord
-const UDEN = new Set(["mojn", "nau", "lich", "hæ", "goj", "meje", "ålle", "hee", "jem", "wo", "vå", "gek", "soj", "daw", "jen", "tow", "trej", "fie", "syw", "ååt", "tyyw", "klok", "ring", "pråblem", "put", "pot", "bull", "kjø", "wie", "svat", "røj", "biel", "boch", "moe", "fae", "broe", "duels"]);
-function autoOrd(dato) {
-  const ord = ORD.filter(o => o.betydning != null).map(o => o.ord)
-    .filter(k => k.length > 3 && !UDEN.has(k) && k === k.toLowerCase() && !/[\/(]/.test(k)).sort();
-  if (!ord.length) return "";
-  let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return ord[h % ord.length];
-}
+// Det automatiske ord for hver dag kommer fra databasen (samme funktion som siden bruger)
+let AUTO = new Map();
+const autoOrd = dato => AUTO.get(dato) || "";
 const DAGE_FREM = 60;
 let PLAN = new Map();   // dato -> række
 const idagDK = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -489,9 +483,14 @@ const findOrd = w => ORD.find(o => o.ord.toLowerCase() === String(w).trim().toLo
   || ORD.find(o => (o.varianter || []).some(v => v.toLowerCase() === String(w).trim().toLowerCase()));
 
 async function hentPlan() {
-  const { data, error } = await sb.from("dagens_ord").select("*").gte("dag", plusDage(idagDK(), -1)).order("dag");
+  const [{ data, error }, auto] = await Promise.all([
+    sb.from("dagens_ord").select("*").gte("dag", plusDage(idagDK(), -1)).order("dag"),
+    sb.rpc("auto_oe_liste", { p_fra: idagDK(), p_antal: DAGE_FREM })
+  ]);
   if (error) throw error;
+  if (auto.error) throw auto.error;
   PLAN = new Map(data.map(r => [r.dag, r]));
+  AUTO = new Map((auto.data || []).map(r => [r.dag, r.ord]));
 }
 async function visDage() {
   try { await hentPlan(); } catch (e) { status(fejlTekst(e)); return; }

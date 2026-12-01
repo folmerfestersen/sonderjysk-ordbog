@@ -300,16 +300,16 @@
   }
 
   /* ---------- Dagens oe ----------
-     Er der planlagt et oe i dashboardet til i dag, vises det. Ellers vælges et automatisk (samme som i MojnBot). */
+     Er der planlagt et oe i dashboardet til i dag, vises det. Ellers vælger databasen et tilfældigt, der holder hele dagen. */
   async function dagensOrd() {
     if (DB_URL) {
       try {
-        const dag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+        // Databasen afgør dagens oe (planlagt i dashboardet eller automatisk), så alle ser det samme
         const ctl = new AbortController(); const tid = setTimeout(() => ctl.abort(), 1500);
-        const r = await fetch(`${DB_URL}/rest/v1/dagens_ord?dag=eq.${dag}&select=ord`, { headers: { apikey: DB_KEY }, signal: ctl.signal });
+        const r = await fetch(`${DB_URL}/rest/v1/rpc/dagens_oe`, { headers: { apikey: DB_KEY }, signal: ctl.signal });
         clearTimeout(tid);
-        const planlagt = r.ok ? (await r.json())[0] : null;
-        const o = planlagt && (efterOrd.get(norm(planlagt.ord)) || efterVariant.get(norm(planlagt.ord)));
+        const ord = r.ok ? await r.json() : null;
+        const o = ord && find(ord);
         if (o) return visDagens(o);
       } catch (_) {}
     }
@@ -323,9 +323,12 @@
     const UDEN = new Set(["mojn", "nau", "lich", "hæ", "goj", "meje", "ålle", "hee", "jem", "wo", "vå", "gek", "soj", "daw", "jen", "tow", "trej", "fie", "syw", "ååt", "tyyw", "klok", "ring", "pråblem", "put", "pot", "bull", "kjø", "wie", "svat", "røj", "biel", "boch", "moe", "fae", "broe", "duels"]);
     const ord = Object.keys(data.gloser || {}).filter(k => k.length > 3 && !UDEN.has(k) && k === k.toLowerCase() && !/[\/(]/.test(k)).sort();
     if (!ord.length) return;
-    const dato = new Date().toLocaleDateString("sv-SE");
-    let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const o = efterOrd.get(norm(ord[h % ord.length]));
+    // Reserve, hvis databasen ikke svarer: hvert ord får et lod pr. dag, og det laveste vinder
+    const dato = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+    const lod = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0; return h; };
+    let bedst = null, min = Infinity;
+    for (const k of ord) { const l = lod(dato + "|" + k); if (l < min) { min = l; bedst = k; } }
+    const o = efterOrd.get(norm(bedst));
     if (o) visDagens(o);
   }
 
