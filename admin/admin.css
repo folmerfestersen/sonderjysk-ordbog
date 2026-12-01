@@ -117,3 +117,17 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--gul); outli
 
 .toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 2rem); background: var(--navy); color: #fff; padding: .6rem 1.1rem; border-radius: 10px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 50; }
 .toast.vis { opacity: 1; transform: translate(-50%, 0); }
+
+/* Dagens oe */
+.dag { display: grid; grid-template-columns: 130px 1fr auto; gap: .8rem; align-items: center; background: var(--flade); border: 1px solid var(--kant); border-radius: 10px; padding: .55rem .9rem; margin-bottom: .4rem; }
+.dag.idag { border-color: var(--gul); box-shadow: inset 4px 0 0 var(--gul); }
+.dag .dato { font-weight: 600; color: var(--graa); font-size: .92rem; }
+.dag .ordet b { color: var(--navy); }
+.dag .ordet.auto { color: var(--daempet); font-style: italic; }
+.dag .ordet small { color: var(--daempet); font-style: normal; margin-left: .4rem; }
+.dag .knapper { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; }
+.dag form { display: flex; gap: .3rem; }
+.dag form input { padding: .3rem .5rem; font-size: .95rem; }
+.advar { color: var(--rød); font-size: .8rem; margin-left: .4rem; }
+@media (max-width: 600px) { .dag { grid-template-columns: 1fr; gap: .3rem; } .dag .knapper { justify-content: flex-start; } }
+#koOrd { flex: 1 1 260px; width: auto; }

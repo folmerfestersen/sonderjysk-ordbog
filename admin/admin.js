@@ -113,6 +113,7 @@ function skiftFane(navn) {
   if (navn === "forslag") visForslag();
   if (navn === "ord") visOrd();
   if (navn === "kilder") visKilder();
+  if (navn === "dagens") visDage();
   if (navn === "log") visLog();
 }
 document.querySelectorAll("[data-fane]").forEach(b => b.addEventListener("click", () => skiftFane(b.dataset.fane)));
@@ -129,7 +130,10 @@ async function hentAlle(tabel, felter, orden) {
     if (data.length < 1000) return ud;
   }
 }
-async function hentOrd() { ORD = await hentAlle("ord", "*", "ord"); }
+async function hentOrd() {
+  ORD = await hentAlle("ord", "*", "ord");
+  $("alleOrd").innerHTML = ORD.map(o => `<option value="${esc(o.ord)}">`).join("");
+}
 async function hentKilder() { KILDER = await hentAlle("kilder", "*", "nr"); fyldKildeValg(); }
 async function opdaterForslagTael() {
   const { count } = await sb.from("forslag").select("id", { count: "exact", head: true }).eq("status", "ny");
@@ -309,6 +313,7 @@ async function aabnEditor(o, forslag = null) {
       .filter(x => x[1]).map(([n, v]) => `${n}: ${v}`).join("\n");
   $("eSlet").hidden = !o;
   $("eSe").hidden = !o;
+  $("eKo").hidden = !o;
   if (o) $("eSe").href = SIDE + "#oe/" + encodeURIComponent(o.ord.toLowerCase());
   $("eMeta").textContent = o ? `Sidst rettet ${tid(o.opdateret)}${o.opdateret_af ? " af " + o.opdateret_af : ""}.` : "";
   $("eFejl").textContent = "";
@@ -463,4 +468,98 @@ $("logListe").addEventListener("click", async e => {
   } else ({ error } = await sb.from("ord").update(felter).eq("id", f.id));
   if (error) { toast(fejlTekst(error)); return; }
   toast("Fortrudt."); await hentOrd(); visLog();
+});
+
+/* ---------- Dagens oe ---------- */
+// Samme automatiske valg som på siden (js/ordbog.js) og i MojnBot, så oversigten viser det rigtige ord
+const UDEN = new Set(["mojn", "nau", "lich", "hæ", "goj", "meje", "ålle", "hee", "jem", "wo", "vå", "gek", "soj", "daw", "jen", "tow", "trej", "fie", "syw", "ååt", "tyyw", "klok", "ring", "pråblem", "put", "pot", "bull", "kjø", "wie", "svat", "røj", "biel", "boch", "moe", "fae", "broe", "duels"]);
+function autoOrd(dato) {
+  const ord = ORD.filter(o => o.betydning != null).map(o => o.ord)
+    .filter(k => k.length > 3 && !UDEN.has(k) && k === k.toLowerCase() && !/[\/(]/.test(k)).sort();
+  if (!ord.length) return "";
+  let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ord[h % ord.length];
+}
+const DAGE_FREM = 60;
+let PLAN = new Map();   // dato -> række
+const idagDK = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+const plusDage = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const flotDato = d => new Date(d + "T12:00:00Z").toLocaleDateString("da-DK", { weekday: "short", day: "numeric", month: "short" });
+const findOrd = w => ORD.find(o => o.ord.toLowerCase() === String(w).trim().toLowerCase())
+  || ORD.find(o => (o.varianter || []).some(v => v.toLowerCase() === String(w).trim().toLowerCase()));
+
+async function hentPlan() {
+  const { data, error } = await sb.from("dagens_ord").select("*").gte("dag", plusDage(idagDK(), -1)).order("dag");
+  if (error) throw error;
+  PLAN = new Map(data.map(r => [r.dag, r]));
+}
+async function visDage() {
+  try { await hentPlan(); } catch (e) { status(fejlTekst(e)); return; }
+  const idag = idagDK();
+  const brugt = new Map();
+  for (const r of PLAN.values()) brugt.set(r.ord.toLowerCase(), (brugt.get(r.ord.toLowerCase()) || 0) + 1);
+  const rk = [];
+  for (let i = 0; i < DAGE_FREM; i++) {
+    const d = plusDage(idag, i), p = PLAN.get(d);
+    const ordet = p
+      ? `<span class="ordet"><b>${esc(p.ord)}</b><small>valgt af ${esc(p.valgt_af || "?")}</small>${!findOrd(p.ord) ? `<span class="advar">findes ikke i ordbogen</span>` : ""}${brugt.get(p.ord.toLowerCase()) > 1 ? `<span class="advar">står flere gange</span>` : ""}</span>`
+      : `<span class="ordet auto">${esc(autoOrd(d))} <small>automatisk</small></span>`;
+    rk.push(`<div class="dag ${i === 0 ? "idag" : ""}" data-dag="${d}">
+      <span class="dato">${i === 0 ? "I dag" : i === 1 ? "I morgen" : flotDato(d)}</span>${ordet}
+      <span class="knapper">
+        <button type="button" class="knap lille" data-h="vaelg">${p ? "Skift" : "Vælg ord"}</button>
+        ${i > 0 ? `<button type="button" class="knap lille" data-h="op" title="Byt med dagen før">↑</button>` : ""}
+        ${i < DAGE_FREM - 1 ? `<button type="button" class="knap lille" data-h="ned" title="Byt med dagen efter">↓</button>` : ""}
+        ${p ? `<button type="button" class="knap fare lille" data-h="fjern">Fjern</button>` : ""}
+      </span></div>`);
+  }
+  $("dagListe").innerHTML = rk.join("");
+}
+async function saetDag(dag, ord) {
+  const o = findOrd(ord);
+  if (!o) throw new Error(`"${ord}" findes ikke i ordbogen.`);
+  const { error } = await sb.from("dagens_ord").upsert({ dag, ord: o.ord }, { onConflict: "dag" });
+  if (error) throw error;
+  return o.ord;
+}
+async function fjernDag(dag) { const { error } = await sb.from("dagens_ord").delete().eq("dag", dag); if (error) throw error; }
+async function iKoe(ord) {
+  await hentPlan();
+  let d = plusDage(idagDK(), 1);
+  while (PLAN.has(d)) d = plusDage(d, 1);
+  const navn = await saetDag(d, ord);
+  return `"${navn}" er dagens oe ${flotDato(d).replace(/\.$/, "")}.`;
+}
+$("koForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try { toast(await iKoe($("koOrd").value)); $("koOrd").value = ""; visDage(); } catch (err) { toast(fejlTekst(err)); }
+});
+$("eKo").addEventListener("click", async () => {
+  if (!redigerer) return;
+  try { toast(await iKoe(redigerer.ord)); if (fane === "dagens") visDage(); } catch (err) { $("eFejl").textContent = fejlTekst(err); }
+});
+$("dagListe").addEventListener("click", async e => {
+  const b = e.target.closest("[data-h]"); if (!b) return;
+  const dag = b.closest("[data-dag]").dataset.dag;
+  try {
+    if (b.dataset.h === "vaelg") {
+      const linje = b.closest(".dag").querySelector(".ordet");
+      linje.innerHTML = `<form><input list="alleOrd" placeholder="Skriv et ord" autocomplete="off" required><button type="submit" class="knap primaer lille">Gem</button></form>`;
+      const f = linje.querySelector("form"); f.querySelector("input").focus();
+      f.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        try { await saetDag(dag, f.querySelector("input").value); visDage(); } catch (err) { toast(fejlTekst(err)); }
+      });
+      return;
+    }
+    if (b.dataset.h === "fjern") { await fjernDag(dag); }
+    if (b.dataset.h === "op" || b.dataset.h === "ned") {
+      const anden = plusDage(dag, b.dataset.h === "op" ? -1 : 1);
+      const a = PLAN.get(dag), c = PLAN.get(anden);
+      const ordA = a ? a.ord : autoOrd(dag), ordC = c ? c.ord : autoOrd(anden);
+      // Begge dage får et fast ord efter byttet, ellers ville det automatiske ord flytte sig
+      await saetDag(anden, ordA); await saetDag(dag, ordC);
+    }
+    visDage();
+  } catch (err) { toast(fejlTekst(err)); }
 });

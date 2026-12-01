@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin · Sønderjysk Ordbog</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="admin.css?v=2">
+  <link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
   <header class="top">
@@ -41,6 +41,7 @@
       <button type="button" role="tab" data-fane="oversigt" aria-selected="true">Oversigt</button>
       <button type="button" role="tab" data-fane="forslag" aria-selected="false">Forslag <span class="tael" id="nForslag"></span></button>
       <button type="button" role="tab" data-fane="ord" aria-selected="false">Ord</button>
+      <button type="button" role="tab" data-fane="dagens" aria-selected="false">Dagens oe</button>
       <button type="button" role="tab" data-fane="kilder" aria-selected="false">Kilder</button>
       <button type="button" role="tab" data-fane="log" aria-selected="false">Log</button>
     </nav>
@@ -98,6 +99,17 @@
       <div class="ordliste" id="ordListe"></div>
     </section>
 
+    <!-- Dagens oe -->
+    <section id="fane-dagens" hidden>
+      <form class="vaerktoej" id="koForm">
+        <input id="koOrd" list="alleOrd" placeholder="Skriv et ord og sæt det i kø" autocomplete="off" required>
+        <button type="submit" class="knap primaer">Sæt i kø</button>
+      </form>
+      <p class="note">Køen fylder den første ledige dag fra i morgen. Dage uden et valgt ord får et automatisk ord (vist med gråt).
+        Kun dagens og tidligere dages ord kan ses udefra, så de kommende forbliver en overraskelse.</p>
+      <div id="dagListe"></div>
+    </section>
+
     <!-- Kilder -->
     <section id="fane-kilder" hidden>
       <div class="vaerktoej"><button type="button" class="knap primaer" id="nyKilde">+ Ny kilde</button></div>
@@ -144,6 +156,7 @@
       <div class="dlg-knapper">
         <button type="button" class="knap fare" id="eSlet">Slet ord</button>
         <a class="knap lys" id="eSe" target="_blank" rel="noopener">Se på siden</a>
+        <button type="button" class="knap" id="eKo">Sæt i kø som dagens oe</button>
         <span class="fyld"></span>
         <button type="button" class="knap" id="eLuk">Luk</button>
         <button type="submit" class="knap primaer" id="eGem" value="gem">Gem</button>
@@ -168,6 +181,7 @@
     </form>
   </dialog>
 
+  <datalist id="alleOrd"></datalist>
   <datalist id="egne">
     <option value="Hele Sønderjylland"><option value="Als"><option value="Sundeved"><option value="Broager"><option value="Sønderborg-egnen">
     <option value="Gråsten-egnen"><option value="Aabenraa-egnen"><option value="Løjt Land"><option value="Bov/Kruså"><option value="Tinglev-egnen">
@@ -178,6 +192,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/supabase-2.120.0.js"></script>
-  <script type="module" src="admin.js?v=2"></script>
+  <script type="module" src="admin.js?v=3"></script>
 </body>
 </html>

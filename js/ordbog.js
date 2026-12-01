@@ -299,17 +299,34 @@
     el.appendChild(bland);
   }
 
-  /* ---------- Dagens oe (samme som i MojnBot) ---------- */
-  function dagensOrd() {
+  /* ---------- Dagens oe ----------
+     Er der planlagt et oe i dashboardet til i dag, vises det. Ellers vælges et automatisk (samme som i MojnBot). */
+  async function dagensOrd() {
+    if (DB_URL) {
+      try {
+        const dag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+        const ctl = new AbortController(); const tid = setTimeout(() => ctl.abort(), 1500);
+        const r = await fetch(`${DB_URL}/rest/v1/dagens_ord?dag=eq.${dag}&select=ord`, { headers: { apikey: DB_KEY }, signal: ctl.signal });
+        clearTimeout(tid);
+        const planlagt = r.ok ? (await r.json())[0] : null;
+        const o = planlagt && (efterOrd.get(norm(planlagt.ord)) || efterVariant.get(norm(planlagt.ord)));
+        if (o) return visDagens(o);
+      } catch (_) {}
+    }
+    autoDagensOrd();
+  }
+  function visDagens(o) {
+    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.vis)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
+    if (artikel.hidden) $("dagensKort").hidden = false;
+  }
+  function autoDagensOrd() {
     const UDEN = new Set(["mojn", "nau", "lich", "hæ", "goj", "meje", "ålle", "hee", "jem", "wo", "vå", "gek", "soj", "daw", "jen", "tow", "trej", "fie", "syw", "ååt", "tyyw", "klok", "ring", "pråblem", "put", "pot", "bull", "kjø", "wie", "svat", "røj", "biel", "boch", "moe", "fae", "broe", "duels"]);
     const ord = Object.keys(data.gloser || {}).filter(k => k.length > 3 && !UDEN.has(k) && k === k.toLowerCase() && !/[\/(]/.test(k)).sort();
     if (!ord.length) return;
     const dato = new Date().toLocaleDateString("sv-SE");
     let h = 0; for (const ch of dato) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const o = efterOrd.get(norm(ord[h % ord.length]));
-    if (!o) return;
-    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.vis)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
-    $("dagensKort").hidden = false;
+    if (o) visDagens(o);
   }
 
   /* ---------- Del og ret ---------- */
