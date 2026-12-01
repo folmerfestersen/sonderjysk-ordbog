@@ -4,6 +4,15 @@
   const MOJNBOT = "https://folmerfestersen.github.io/MojnBot/";
   const DATA_URL = MOJNBOT + "data/ordbog.json";
   const WORKER = "https://mojnbot.folmerfestersen.workers.dev";
+  // Databasen bag admin-dashboardet (Supabase). Nøglen (publishable/anon) er offentlig og må kun læse ordbogen,
+  // sende forslag og tælle besøg. Er felterne tomme, bruges Cloudflare-workeren som før.
+  const DB_URL = "";
+  const DB_KEY = "";
+  const db = (sti, body) => fetch(DB_URL + "/rest/v1/" + sti, {
+    method: "POST", keepalive: true,
+    headers: { apikey: DB_KEY, "content-type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(body || {})
+  });
   const MOJN_IKON = MOJNBOT + "assets/logo.svg?v=3";
 
   const $ = id => document.getElementById(id);
@@ -62,6 +71,7 @@
     f_mangler_ord: ["Skriw æ oe å synnejysk.", "Skriv ordet på sønderjysk."],
     f_mangler_bet: ["Skriw, hva æ oe betye.", "Skriv, hvad ordet betyder."],
     f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
+    f_fejl: ["Det gek it å sænd. Prøw igen om lidt.", "Det lykkedes ikke at sende. Prøv igen om lidt."],
     egn: ["Wo saje man det", "Hvor siger man det"],
     fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
   };
@@ -336,7 +346,7 @@
   function lukForslag() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
   $("foreslaaNyt").addEventListener("click", () => aabnForslag("nyt", soeg.value.trim() && !find(soeg.value) ? norm(soeg.value) : ""));
   $("forslagAnnuller").addEventListener("click", lukForslag);
-  $("forslagForm").addEventListener("submit", e => {
+  $("forslagForm").addEventListener("submit", async e => {
     e.preventDefault();
     const v = id => $(id).value.trim();
     const ord = v("fOrd");
@@ -345,10 +355,26 @@
     const dele = [["Betydning", v("fBet")], ["Stavemåder", v("fStav")], ["Eksempel", v("fEks")], ["Egn", v("fEgn")], ["Kommentar", v("fKom")]]
       .filter(([, x]) => x).map(([n, x]) => `${n}: ${x}`);
     if (!dele.length) { $("forslagFejl").textContent = t("f_mangler_nau"); return; }
-    fetch(WORKER + "/feedback", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ bruger: (forslagMode === "nyt" ? "[ORDBOG NYT] " : "[ORDBOG] ") + ord.slice(0, 80), svar: dele.join("\n").slice(0, 2000), kilde: "ordbog", sprog: navigator.language })
-    }).catch(() => {});
+    if (DB_URL) {
+      const knap = e.submitter || $("forslagForm").querySelector("[type=submit]");
+      if (knap) knap.disabled = true;
+      let ok = false;
+      try {
+        const r = await db("forslag", {
+          type: forslagMode === "nyt" ? "nyt" : "ret", ord: ord.slice(0, 120),
+          betydning: v("fBet").slice(0, 600) || null, stavemaader: v("fStav").slice(0, 300) || null,
+          eksempel: v("fEks").slice(0, 600) || null, egn: v("fEgn").slice(0, 120) || null, kommentar: v("fKom").slice(0, 1500) || null
+        });
+        ok = r.ok;
+      } catch (_) {}
+      if (knap) knap.disabled = false;
+      if (!ok) { $("forslagFejl").textContent = t("f_fejl"); return; }
+    } else {
+      fetch(WORKER + "/feedback", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bruger: (forslagMode === "nyt" ? "[ORDBOG NYT] " : "[ORDBOG] ") + ord.slice(0, 80), svar: dele.join("\n").slice(0, 2000), kilde: "ordbog", sprog: navigator.language })
+      }).catch(() => {});
+    }
     lukForslag();
     toast(t("tak"));
   });
@@ -424,6 +450,13 @@
   });
 
   /* ---------- Faner og links (#oversaet, #oe/kåe) ---------- */
+  // Tæl hvilke oe der slås op (kun ordet og datoen gemmes)
+  let sidstTalt = "";
+  function taelOpslag(ord) {
+    if (!DB_URL || location.protocol !== "https:" || ord === sidstTalt) return;
+    sidstTalt = ord;
+    try { db("rpc/tael_opslag", { p_ord: ord }).catch(() => {}); } catch (_) {}
+  }
   function visFane(navn) {
     $("fane-ordbog").hidden = navn !== "ordbog";
     $("fane-oversaet").hidden = navn !== "oversaet";
@@ -438,7 +471,7 @@
       visFane("ordbog");
       const ord = norm(h.slice(3));
       const o = find(ord);
-      if (o) { visArtikel(o); return; }
+      if (o) { visArtikel(o); taelOpslag(o.ord); return; }
       soeg.value = ord; soegEfter(ord);
       return;
     }
@@ -472,7 +505,9 @@
 
   /* ---------- Start ---------- */
   // Besøgstal: ét tal pr. dag hos workeren. Ingen cookies, intet om den besøgende.
-  if (location.protocol === "https:") { try { fetch(WORKER + "/tael", { method: "POST", keepalive: true }).catch(() => {}); } catch (_) {} }
+  if (location.protocol === "https:") {
+    try { (DB_URL ? db("rpc/tael_besog") : fetch(WORKER + "/tael", { method: "POST", keepalive: true })).catch(() => {}); } catch (_) {}
+  }
   (async () => {
     anvendSprog();
     status.textContent = t("henter");

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Sønderjysk Ordbog</title>
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="../assets/logo.svg" alt="" width="32" height="32"><span>Sønderjysk Ordbog <b>· Admin</b></span></a>
+    <div class="bruger" id="bruger" hidden>
+      <span id="brugerNavn"></span>
+      <button type="button" class="knap lys" id="logUd">Log ud</button>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main id="loginSide" hidden>
+    <form class="kort login" id="loginForm">
+      <h1>Log ind</h1>
+      <label>Mail<input type="email" id="lMail" autocomplete="username" required></label>
+      <label>Adgangskode<input type="password" id="lKode" autocomplete="current-password" required></label>
+      <p class="fejl" id="loginFejl" role="alert"></p>
+      <button type="submit" class="knap primaer">Log ind</button>
+      <button type="button" class="link" id="glemt">Glemt adgangskoden?</button>
+    </form>
+    <form class="kort login" id="nyKodeForm" hidden>
+      <h1 id="nyKodeTitel">Vælg en ny adgangskode</h1>
+      <label>Ny adgangskode (mindst 8 tegn)<input type="password" id="nyKode" autocomplete="new-password" minlength="8" required></label>
+      <p class="fejl" id="nyKodeFejl" role="alert"></p>
+      <button type="submit" class="knap primaer">Gem adgangskode</button>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <main id="app" hidden>
+    <nav class="faner" role="tablist">
+      <button type="button" role="tab" data-fane="oversigt" aria-selected="true">Oversigt</button>
+      <button type="button" role="tab" data-fane="forslag" aria-selected="false">Forslag <span class="tael" id="nForslag"></span></button>
+      <button type="button" role="tab" data-fane="ord" aria-selected="false">Ord</button>
+      <button type="button" role="tab" data-fane="kilder" aria-selected="false">Kilder</button>
+      <button type="button" role="tab" data-fane="log" aria-selected="false">Log</button>
+    </nav>
+    <p class="status" id="status" role="status"></p>
+
+    <!-- Oversigt -->
+    <section id="fane-oversigt">
+      <div id="importBoks" class="kort advarsel" hidden>
+        <h2>Databasen er tom</h2>
+        <p>Første gang skal den nuværende ordbog lægges ind i databasen. Det tager et par sekunder og skal kun gøres én gang.</p>
+        <button type="button" class="knap primaer" id="importer">Importér ordbogen</button>
+      </div>
+      <div class="tal" id="tal"></div>
+      <div class="kort">
+        <h2>Besøg de sidste 30 dage</h2>
+        <div class="soejler" id="soejler"></div>
+        <div class="akse"><span id="akseFra"></span><span>i dag</span></div>
+      </div>
+      <div class="kort">
+        <h2>Mest opslåede ord de sidste 30 dage</h2>
+        <ol class="top-ord" id="topOrd"></ol>
+      </div>
+      <p class="note">Rettelser i ordbogen kommer ud på sønderjyskordbog.dk og i MojnBot inden for ca. 15 minutter.
+        Besøg og opslag tælles uden cookies, og der gemmes intet om de besøgende, kun et tal pr. dag.</p>
+    </section>
+
+    <!-- Forslag -->
+    <section id="fane-forslag" hidden>
+      <div class="vaerktoej">
+        <div class="filtre" id="forslagFilter">
+          <button type="button" data-status="ny" class="valgt">Nye</button>
+          <button type="button" data-status="faerdig">Færdige</button>
+          <button type="button" data-status="afvist">Afviste</button>
+          <button type="button" data-status="">Alle</button>
+        </div>
+      </div>
+      <div id="forslagListe"></div>
+    </section>
+
+    <!-- Ord -->
+    <section id="fane-ord" hidden>
+      <div class="vaerktoej">
+        <input type="search" id="ordSoeg" placeholder="Søg i ord, betydning og eksempler" autocomplete="off">
+        <select id="ordFilter">
+          <option value="">Alle ord</option>
+          <option value="uden-betydning">Mangler betydning</option>
+          <option value="uden-eksempel">Mangler eksempel</option>
+          <option value="uden-kilde">Uden kilde</option>
+          <option value="med-egn">Med egn</option>
+          <option value="nyeste">Senest rettet</option>
+        </select>
+        <button type="button" class="knap primaer" id="nytOrd">+ Nyt ord</button>
+      </div>
+      <p class="note" id="ordAntal"></p>
+      <div class="ordliste" id="ordListe"></div>
+    </section>
+
+    <!-- Kilder -->
+    <section id="fane-kilder" hidden>
+      <div class="vaerktoej"><button type="button" class="knap primaer" id="nyKilde">+ Ny kilde</button></div>
+      <div id="kildeListe"></div>
+    </section>
+
+    <!-- Log -->
+    <section id="fane-log" hidden>
+      <p class="note">De seneste 200 ændringer. Rettelser og sletninger af ord kan fortrydes.</p>
+      <div id="logListe"></div>
+    </section>
+  </main>
+
+  <!-- Ord-editor -->
+  <dialog id="editor" class="dlg">
+    <form method="dialog" id="editorForm">
+      <h2 id="eTitel">Rediger ord</h2>
+      <div id="eForslag" class="forslag-ref" hidden></div>
+      <label>Ord (sønderjysk)<input id="eOrd" required maxlength="120" autocomplete="off"></label>
+      <label>Betydning<textarea id="eBet" rows="3" maxlength="2000" placeholder="fx at drille; nummer to betydning adskilles med 1) 2)"></textarea></label>
+      <div class="to">
+        <label>Ordklasse
+          <select id="eKlasse">
+            <option value="">(ingen)</option>
+            <option value="sb">substantiv</option><option value="vb">verbum</option><option value="adj">adjektiv</option>
+            <option value="adv">adverbium</option><option value="pron">pronomen</option><option value="præp">præposition</option>
+            <option value="konj">konjunktion</option><option value="talord">talord</option><option value="udbrud">udråbsord</option>
+            <option value="egennavn">egennavn</option><option value="udtryk">udtryk</option>
+          </select>
+        </label>
+        <label>Kilde<select id="eKilde"></select></label>
+      </div>
+      <label>Eksempel på sønderjysk<input id="eEks" maxlength="1000" placeholder="Æ hæ…"></label>
+      <label>Samme eksempel på rigsdansk<input id="eEksDa" maxlength="1000"></label>
+      <label>Skrives også (adskil med komma)<input id="eVar" autocomplete="off"></label>
+      <label>Wo saje man det (egn)<input id="eEgn" list="egne" maxlength="200" autocomplete="off"></label>
+      <label>Rigsdanske ord, der oversættes til dette ord (adskil med komma)
+        <input id="eDansk" autocomplete="off" placeholder="fx kage, kager">
+        <small>Bruges af Æwersæt og MojnBot: rigsdansk → sønderjysk.</small>
+      </label>
+      <label class="flueben" id="eFaerdigLbl" hidden><input type="checkbox" id="eFaerdig" checked> Markér forslaget som færdigt, når jeg gemmer</label>
+      <p class="meta" id="eMeta"></p>
+      <p class="fejl" id="eFejl" role="alert"></p>
+      <div class="dlg-knapper">
+        <button type="button" class="knap fare" id="eSlet">Slet ord</button>
+        <a class="knap lys" id="eSe" target="_blank" rel="noopener">Se på siden</a>
+        <span class="fyld"></span>
+        <button type="button" class="knap" id="eLuk">Luk</button>
+        <button type="submit" class="knap primaer" id="eGem" value="gem">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Kilde-editor -->
+  <dialog id="kildeDlg" class="dlg">
+    <form method="dialog" id="kildeForm">
+      <h2 id="kTitel">Kilde</h2>
+      <label>Titel (som den vises under ordet)<textarea id="kTitelFelt" rows="3" required maxlength="500"></textarea></label>
+      <label>Link (valgfrit)<input id="kUrl" type="url" placeholder="https://…"></label>
+      <label>Kort nøgle (bruges internt)<input id="kNoegle" required pattern="[A-Za-z0-9_\-]{1,40}" maxlength="40"></label>
+      <p class="fejl" id="kFejl" role="alert"></p>
+      <div class="dlg-knapper">
+        <button type="button" class="knap fare" id="kSlet">Slet kilde</button>
+        <span class="fyld"></span>
+        <button type="button" class="knap" id="kLuk">Luk</button>
+        <button type="submit" class="knap primaer" value="gem">Gem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="egne">
+    <option value="Hele Sønderjylland"><option value="Als"><option value="Sundeved"><option value="Broager"><option value="Sønderborg-egnen">
+    <option value="Gråsten-egnen"><option value="Aabenraa-egnen"><option value="Løjt Land"><option value="Bov/Kruså"><option value="Tinglev-egnen">
+    <option value="Haderslev-egnen"><option value="Vojens-egnen"><option value="Christiansfeld-egnen"><option value="Rødding-egnen"><option value="Gram-egnen">
+    <option value="Tønder-egnen"><option value="Højer"><option value="Rømø"><option value="Løgumkloster-egnen"><option value="Skærbæk-egnen"><option value="Sydslesvig">
+  </datalist>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/supabase-2.120.0.js"></script>
+  <script type="module" src="admin.js?v=1"></script>
+</body>
+</html>
