@@ -471,6 +471,8 @@
   $("soegForm").addEventListener("submit", e => { e.preventDefault(); visFane("ordbog"); soegEfter(soeg.value); soeg.blur(); });
 
   /* ---------- Start ---------- */
+  // Besøgstal: ét tal pr. dag hos workeren. Ingen cookies, intet om den besøgende.
+  if (location.protocol === "https:") { try { fetch(WORKER + "/tael", { method: "POST", keepalive: true }).catch(() => {}); } catch (_) {} }
   (async () => {
     anvendSprog();
     status.textContent = t("henter");
