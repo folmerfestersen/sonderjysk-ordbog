@@ -307,7 +307,9 @@
     const del = e.target.closest("[data-del]");
     if (del) {
       const ord = del.dataset.del;
-      const url = location.origin + location.pathname + "#oe/" + encodeURIComponent(ord);
+      // På eget domæne deles den pæne adresse med ø i stedet for xn--…
+      const base = location.hostname.endsWith("xn--snderjyskordbog-5tb.dk") ? "https://sønderjyskordbog.dk/" : location.origin + location.pathname;
+      const url = base + "#oe/" + encodeURIComponent(ord);
       try {
         if (navigator.share) { await navigator.share({ title: `${ord} – Sønderjysk Ordbog`, url }); return; }
       } catch (err) { if (err.name === "AbortError") return; }
