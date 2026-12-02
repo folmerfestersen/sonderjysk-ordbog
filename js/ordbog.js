@@ -13,7 +13,6 @@
     headers: { apikey: DB_KEY, "content-type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify(body || {})
   });
-  const MOJN_IKON = MOJNBOT + "assets/logo.svg?v=3";
 
   const $ = id => document.getElementById(id);
   const soeg = $("soeg"), liste = $("liste"), status = $("status"), chips = $("chips");
@@ -22,34 +21,28 @@
   const TXT = {
     fane_oversaet: ["Æwersæt", "Oversæt"],
     fane_om: ["Om æ sproch", "Om sproget"],
-    snak_mojn: ["Snak mæ MojnBot", "Snak med MojnBot"],
     intro: ["Æ ordboch samle æ oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle æwersæt en hel sætning.", "Ordbogen samler de ord, vi bruger syd for Kongeåen. Slå op på sønderjysk eller rigsdansk, eller oversæt en hel sætning."],
-    soeg_ph: ["Søg efter et oe, fx dave, kåe elle trillebør", "Søg efter et ord, fx dave, kåe eller trillebør"],
+    soeg_ph: [() => `Finn et oe, fx ${phEks[0]}, ${phEks[1]} elle ${phEks[2]}`, () => `Find et ord, fx ${phEks[0]}, ${phEks[1]} eller ${phEks[2]}`],
     soeg_aria: ["Søg i æ ordboch", "Søg i ordbogen"],
-    dagens: ["Dagens oe", "Dagens ord"],
+    dagens: ["Æ oe i daw", "Dagens ord"],
     bla: ["Bla i æ ordboch", "Bladr i ordbogen"],
     ov_intro: ["Skriw en sætning, så æwersætte vi den mæ det samme. Det sker her å æ side, uden AI.", "Skriv en sætning, så oversætter vi den med det samme. Det sker her på siden, uden AI."],
     retning_da: ["Rigsdansk → Synnejysk", "Rigsdansk → Sønderjysk"],
     retning_sj: ["Synnejysk → Rigsdansk", "Sønderjysk → Rigsdansk"],
-    snak_videre: ["Snak videre mæ MojnBot ☕", "Snak videre med MojnBot ☕"],
     ov_note1: ["Æ æwersætter kende ca.", "Oversætteren kender ca."],
     ov_note2: ["oe å bruge synnejyske regler som \"æ\" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.", "ord og bruger sønderjyske regler som \"æ\" foran i stedet for -en/-et. Den er ikke perfekt, så brug den med et gran salt."],
     lyt: ["Lyt å læs mere", "Lyt og læs mere"],
-    bund: ["Bygget mæ snaps i æ kaffe", "Bygget med snaps i kaffen"],
     titel: ["Sønderjysk Ordbog – slå synnejyske oe op å æwersæt", "Sønderjysk Ordbog – slå sønderjyske ord op og oversæt"],
     antal: [n => `Æ ordboch hæ ${n} opslag.`, n => `Ordbogen har ${n} opslag.`],
     lbl_sj: ["Synnejysk", "Sønderjysk"],
-    snak_om: [w => `Snak mæ MojnBot om "${w}"`, w => `Snak med MojnBot om "${w}"`],
     del: ["Del", "Del"],
     ret: ["Ret elle foreslå", "Ret eller foreslå"],
     tebach: ["← Tebach tæ æ ordboch", "← Tilbage til ordbogen"],
     viser80: ["Viser æ føeste 80. Søg mere præcist for å finne resten.", "Viser de første 80. Søg mere præcist for at finde resten."],
     ukendt: ["Det oe kende vi it endnu. Kende do det? Så hjælp wos mæ å skriw det ind.", "Det ord kender vi ikke endnu. Kender du det? Så hjælp os med at skrive det ind."],
-    spoerg: ["Spøe MojnBot", "Spørg MojnBot"],
     tilfaeldige: ["Tilfældige oe fra æ ordboch", "Tilfældige ord fra ordbogen"],
     paa: [(n, b) => `${n} oe å ${b}`, (n, b) => `${n} ord på ${b}`],
     oe: [n => `${n} oe`, n => `${n} ord`],
-    forslag: [w => `Hva betye "${w}", elle hvodan ska det staves? Skriw det hee, så kikke vi å det.`, w => `Hvad betyder "${w}", eller hvordan staves det? Skriv det her, så kigger vi på det.`],
     tak: ["Mange tak! Vi kigge på det.", "Mange tak! Vi kigger på det."],
     link_kop: ["Æ link æ kopieret", "Linket er kopieret"],
     tekst_kop: ["Æ tekst æ kopieret!", "Teksten er kopieret!"],
@@ -91,6 +84,7 @@
   }
   let data = { oversaet: {}, gloser: {} };
   let opslag = [];            // [{ ord, betydning, dansk: [] }]
+  let phEks = ["dave", "kåe", "trillebør"]; // eksempler i søgefeltet; skiftes ud med tilfældige oe, når ordbogen er hentet
   const efterOrd = new Map(); // synnejysk oe -> opslag
   const efterDansk = new Map(); // dansk oe -> [opslag]
   const efterVariant = new Map(); // stavevariant -> opslag
@@ -103,7 +97,6 @@
   const norm = s => String(s || "").toLowerCase().trim();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const slug = s => "oe-" + encodeURIComponent(norm(s)).replace(/%/g, "_");
-  const mojnLink = q => MOJNBOT + "?q=" + encodeURIComponent(q);
   const ALFABET = "abcdefghijklmnopqrstuvwxyzæøå".split("");
   const sorter = (a, b) => a.localeCompare(b, "da");
 
@@ -119,6 +112,20 @@
     const i = norm(tekst).indexOf(q);
     if (i < 0) return t;
     return esc(tekst.slice(0, i)) + "<mark>" + esc(tekst.slice(i, i + q.length)) + "</mark>" + esc(tekst.slice(i + q.length));
+  }
+
+  /* ---------- Eksempler i søgefeltet: to synnejyske oe og ét rigsdansk ---------- */
+  function vaelgSoegEksempler() {
+    const tilf = a => a[Math.floor(Math.random() * a.length)];
+    const indhold = o => ["substantiv", "verbum", "adjektiv"].includes(o.klasse);
+    const sj = opslag.filter(o => !o.navn && o.betydning && indhold(o) && /^[a-zæøåü]{3,9}$/.test(o.ord) && !efterDansk.has(o.ord));
+    const da = [...efterDansk.keys()].filter(d => /^[a-zæøå]{4,11}$/.test(d) && !efterOrd.has(d) && efterDansk.get(d).some(o => o.klasse === "substantiv"));
+    if (sj.length < 2 || !da.length) return;
+    const a = tilf(sj); let b = tilf(sj);
+    for (let i = 0; b === a && i < 10; i++) b = tilf(sj);
+    if (a === b) return;
+    phEks = [a.ord, b.ord, tilf(da)];
+    soeg.placeholder = t("soeg_ph");
   }
 
   /* ---------- Byg opslag ---------- */
@@ -162,6 +169,7 @@
       if (!efterDansk.has(d)) efterDansk.set(d, []);
       efterDansk.get(d).push(o);
     }
+    vaelgSoegEksempler();
     $("antal").textContent = t("antal", opslag.length.toLocaleString("da-DK"));
     $("antalOversaet").textContent = Object.keys(data.oversaet || {}).length.toLocaleString("da-DK");
   }
