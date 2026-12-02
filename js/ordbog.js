@@ -22,9 +22,9 @@
     fane_oversaet: ["Æwersæt", "Oversæt"],
     fane_om: ["Om æ sproch", "Om sproget"],
     intro: ["Æ ordboch samle æ oe, vi bruge synnen for æ Kongeå. Slå op å synnejysk elle rigsdansk, elle æwersæt en hel sætning.", "Ordbogen samler de ord, vi bruger syd for Kongeåen. Slå op på sønderjysk eller rigsdansk, eller oversæt en hel sætning."],
-    soeg_ph: ["Søg efter et oe, fx dave, kåe elle trillebør", "Søg efter et ord, fx dave, kåe eller trillebør"],
+    soeg_ph: [() => `Finn et oe, fx ${phEks[0]}, ${phEks[1]} elle ${phEks[2]}`, () => `Find et ord, fx ${phEks[0]}, ${phEks[1]} eller ${phEks[2]}`],
     soeg_aria: ["Søg i æ ordboch", "Søg i ordbogen"],
-    dagens: ["Dagens oe", "Dagens ord"],
+    dagens: ["Æ oe i daw", "Dagens ord"],
     bla: ["Bla i æ ordboch", "Bladr i ordbogen"],
     ov_intro: ["Skriw en sætning, så æwersætte vi den mæ det samme. Det sker her å æ side, uden AI.", "Skriv en sætning, så oversætter vi den med det samme. Det sker her på siden, uden AI."],
     retning_da: ["Rigsdansk → Synnejysk", "Rigsdansk → Sønderjysk"],
@@ -84,6 +84,7 @@
   }
   let data = { oversaet: {}, gloser: {} };
   let opslag = [];            // [{ ord, betydning, dansk: [] }]
+  let phEks = ["dave", "kåe", "trillebør"]; // eksempler i søgefeltet; skiftes ud med tilfældige oe, når ordbogen er hentet
   const efterOrd = new Map(); // synnejysk oe -> opslag
   const efterDansk = new Map(); // dansk oe -> [opslag]
   const efterVariant = new Map(); // stavevariant -> opslag
@@ -111,6 +112,20 @@
     const i = norm(tekst).indexOf(q);
     if (i < 0) return t;
     return esc(tekst.slice(0, i)) + "<mark>" + esc(tekst.slice(i, i + q.length)) + "</mark>" + esc(tekst.slice(i + q.length));
+  }
+
+  /* ---------- Eksempler i søgefeltet: to synnejyske oe og ét rigsdansk ---------- */
+  function vaelgSoegEksempler() {
+    const tilf = a => a[Math.floor(Math.random() * a.length)];
+    const indhold = o => ["substantiv", "verbum", "adjektiv"].includes(o.klasse);
+    const sj = opslag.filter(o => !o.navn && o.betydning && indhold(o) && /^[a-zæøåü]{3,9}$/.test(o.ord) && !efterDansk.has(o.ord));
+    const da = [...efterDansk.keys()].filter(d => /^[a-zæøå]{4,11}$/.test(d) && !efterOrd.has(d) && efterDansk.get(d).some(o => o.klasse === "substantiv"));
+    if (sj.length < 2 || !da.length) return;
+    const a = tilf(sj); let b = tilf(sj);
+    for (let i = 0; b === a && i < 10; i++) b = tilf(sj);
+    if (a === b) return;
+    phEks = [a.ord, b.ord, tilf(da)];
+    soeg.placeholder = t("soeg_ph");
   }
 
   /* ---------- Byg opslag ---------- */
@@ -154,6 +169,7 @@
       if (!efterDansk.has(d)) efterDansk.set(d, []);
       efterDansk.get(d).push(o);
     }
+    vaelgSoegEksempler();
     $("antal").textContent = t("antal", opslag.length.toLocaleString("da-DK"));
     $("antalOversaet").textContent = Object.keys(data.oversaet || {}).length.toLocaleString("da-DK");
   }
