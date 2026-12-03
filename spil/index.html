@@ -135,7 +135,7 @@ main { max-width: 560px; margin: 0 auto; padding-block: 1rem 2rem;
 </div></header>
 
 <main>
-  <div class="linje"><span class="maerke" id="mode">Dagens oe</span><span id="dagTekst"></span></div>
+  <div class="linje" id="modeLinje" hidden><span class="maerke oev" id="mode">Øveoe</span><span id="dagTekst">Tæller it mæ i æ statistik</span></div>
   <div class="braet" id="braet" aria-live="polite"></div>
   <div class="tastatur" id="tastatur" aria-label="Tastatur"></div>
   <section class="resultat" id="resultat" hidden></section>
@@ -192,9 +192,7 @@ function nytSpil(oev) {
   }
   spil.indtast = "";
   spil.faerdig = spil.gaet.some(g => g === spil.oe.o) || spil.gaet.length >= FORSOEG;
-  $("mode").textContent = oev ? "Øveoe" : "Dagens oe";
-  $("mode").classList.toggle("oev", !!oev);
-  $("dagTekst").textContent = oev ? "Tæller it mæ i æ statistik" : `Dagens oe nr. ${spil.nr}`;
+  $("modeLinje").hidden = !oev;
   $("oevKnap").textContent = oev ? "Tebach tæ dagens oe" : "Øv dæ mæ et tilfældigt oe";
   tegnBraet(); tegnTastatur(); $("resultat").hidden = true;
   if (spil.faerdig) visResultat(false);
