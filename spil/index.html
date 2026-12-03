@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gæt æ oe – Sønderjysk Ordbog</title>
-<meta name="description" content="Gæt dagens synnejyske oe i seks forsøg. Et nyt oe hver daw fra Sønderjysk Ordbog.">
+<meta name="description" content="Gæt æ oe i daw i sejs forsøch. Dæ komme et nyt oe væ daw fra Sønderjysk Ordbog.">
 <meta name="theme-color" content="#0e3a4a">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <meta property="og:title" content="Gæt æ oe">
-<meta property="og:description" content="Gæt dagens synnejyske oe i seks forsøg.">
+<meta property="og:description" content="Gæt æ oe i daw i sejs forsøch.">
 <style>
 /* Layout: havblå top som på sønderjyskordbog.dk, smal spillekolonne i midten, resultat-kort under brættet */
 :root {
@@ -131,7 +131,7 @@ main { max-width: 560px; margin: 0 auto; padding-block: 1rem 2rem;
   <a href="../" aria-label="Tebach tæ Sønderjysk Ordbog"><img src="../assets/logo.svg" alt=""></a>
   <div class="navn"><b>Gæt æ oe</b><small>Et nyt synnejysk oe hver daw</small></div>
   <a class="tilbage" href="../">Æ ordboch</a>
-  <button class="ikon" id="hjaelpKnap" aria-label="Sådan spiller do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+  <button class="ikon" id="hjaelpKnap" aria-label="Så'n spille do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
 </div></header>
 
 <main>
@@ -146,17 +146,17 @@ main { max-width: 560px; margin: 0 auto; padding-block: 1rem 2rem;
 
 <div class="slør" id="hjaelp" hidden>
   <div class="boks" role="dialog" aria-modal="true" aria-labelledby="hjaelpTitel">
-    <h2 id="hjaelpTitel">Sådan spiller do</h2>
-    <p>Gæt dagens synnejyske oe i seks forsøg. Hvert gæt ska ha fem bogstaver. Do ka bruge æ, ø å å.</p>
-    <p>Æ farre vise, hvo tæt do æ å:</p>
+    <h2 id="hjaelpTitel">Så'n spille do</h2>
+    <p>Gæt æ oe i daw i sejs forsøch. Væ gæt ska ha fem boochstawe.</p>
+    <p>Æ farve vise, wo tæt do æ å:</p>
     <div class="eksempel-raekke"><div class="felt richte">k</div><div class="felt">n</div><div class="felt">e</div><div class="felt">j</div><div class="felt">t</div></div>
-    <p class="lille">Grøn: æ bogstav æ i æ oe å den richte plads.</p>
+    <p class="lille">Grøen: Æ boochstaw æ i æ oe, å æ å det richte staj.</p>
     <div class="eksempel-raekke"><div class="felt">t</div><div class="felt">e</div><div class="felt">l</div><div class="felt anne">ø</div><div class="felt">k</div></div>
-    <p class="lille">Gul: æ bogstav æ i æ oe, men et anne staj.</p>
+    <p class="lille">Guel: Æ boochstaw æ i æ oe, men æ et ant staj.</p>
     <div class="eksempel-raekke"><div class="felt">g</div><div class="felt">l</div><div class="felt">a</div><div class="felt it">n</div><div class="felt">t</div></div>
-    <p class="lille">Mørk: æ bogstav æ it i æ oe. Det bliver ås streget ud å æ tastatur.</p>
-    <p>Do må gætte mæ ålle slags oe, ås rigsdanske. Når do æ færre, ka do se, hva æ oe betyde, å slå det op i æ ordboch.</p>
-    <p class="lille">Der kommer et nyt oe hver daw ved midnat, å det æ det samme for ålle.</p>
+    <p class="lille">Mørk: Æ boochstaw æ it i æ oe. Å æ tastatue bliwe den strechet ue.</p>
+    <p>Do må gæt mæ ålle slaws oe, ås rigsdanske. Wenn do æ færre, ka do se, hva æ oe betye, å slå et op i æ ordboch.</p>
+    <p class="lille">Dæ komme et nyt oe væ daw ved mi'nat, å det æ det samme for ålle.</p>
     <button class="knap gul" id="hjaelpLuk">Kom så!</button>
   </div>
 </div>
@@ -193,7 +193,7 @@ function nytSpil(oev) {
   spil.indtast = "";
   spil.faerdig = spil.gaet.some(g => g === spil.oe.o) || spil.gaet.length >= FORSOEG;
   $("modeLinje").hidden = !oev;
-  $("oevKnap").textContent = oev ? "Tebach tæ dagens oe" : "Øv dæ mæ et tilfældigt oe";
+  $("oevKnap").textContent = oev ? "Tebach tæ æ oe i daw" : "Øv dæ mæ et tilfældigt oe";
   tegnBraet(); tegnTastatur(); $("resultat").hidden = true;
   if (spil.faerdig) visResultat(false);
 }
