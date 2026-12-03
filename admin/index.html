@@ -128,6 +128,7 @@
     <form method="dialog" id="editorForm">
       <h2 id="eTitel">Rediger ord</h2>
       <div id="eForslag" class="forslag-ref" hidden></div>
+      <button type="button" class="knap lille" id="eBrugForslag" hidden>Brug forslaget i felterne herunder</button>
       <label>Ord (sønderjysk)<input id="eOrd" required maxlength="120" autocomplete="off"></label>
       <label>Betydning<textarea id="eBet" rows="3" maxlength="2000" placeholder="fx at drille; nummer to betydning adskilles med 1) 2)"></textarea></label>
       <div class="to">
@@ -192,6 +193,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/supabase-2.120.0.js"></script>
-  <script type="module" src="admin.js?v=4"></script>
+  <script type="module" src="admin.js?v=5"></script>
 </body>
 </html>

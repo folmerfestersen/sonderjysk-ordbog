@@ -53,12 +53,15 @@ create table if not exists public.forslag (
   betydning    text check (char_length(betydning) <= 600),
   stavemaader  text check (char_length(stavemaader) <= 300),
   eksempel     text check (char_length(eksempel) <= 600),
+  eksempel_da  text check (char_length(eksempel_da) <= 600),
   egn          text check (char_length(egn) <= 120),
   kommentar    text check (char_length(kommentar) <= 1500),
   status       text not null default 'ny' check (status in ('ny', 'faerdig', 'afvist')),
   behandlet_af text,
   behandlet    timestamptz
 );
+-- Tilføjet 3. dec. 2026: forslag til den rigsdanske oversættelse af eksemplet
+alter table public.forslag add column if not exists eksempel_da text check (char_length(eksempel_da) <= 600);
 create index if not exists forslag_status_idx on public.forslag (status, tid desc);
 
 -- Besøg pr. dag og opslag pr. ord pr. dag. Ingen oplysninger om de besøgende.
