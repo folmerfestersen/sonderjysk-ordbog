@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gæt æ oe – Sønderjysk Ordbog</title>
+<meta name="description" content="Gæt dagens synnejyske oe i seks forsøg. Et nyt oe hver daw fra Sønderjysk Ordbog.">
+<meta name="theme-color" content="#0e3a4a">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Gæt æ oe">
+<meta property="og:description" content="Gæt dagens synnejyske oe i seks forsøg.">
+<style>
+/* Layout: havblå top som på sønderjyskordbog.dk, smal spillekolonne i midten, resultat-kort under brættet */
+:root {
+  --hav: #0e3a4a; --hav-2: #14505f; --side: #f4f2ef; --flade: #fff; --tekst: #1c1917; --graa: #57534e; --kant: #d9d3cc;
+  --groen: #2f7d46; --groen-tekst: #fff; --ord: #a8321e; --gul: #f2c230; --gul-tekst: #0e3a4a;
+  --mist: #3e474a; --mist-tekst: #c9cfd1; --tast-brugt: transparent; --tast-brugt-tekst: #a8a29e; --tast: #e4e0db; --tast-tekst: #1c1917; --lyseblaa: #9fd0ef;
+  --serif: "minion-pro", Georgia, Cambria, "Times New Roman", serif;
+  --sans: Satoshi, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --side: #0b1a1f; --flade: #132a31; --tekst: #ece9e6; --graa: #b9b3ad; --kant: #2c4a53; --groen: #3b9156; --ord: #ec7a5f;
+  --mist: #050e11; --mist-tekst: #6b7f85; --tast-brugt-tekst: #4d6168; --tast: #22414a; --tast-tekst: #ece9e6; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --side: #0b1a1f; --flade: #132a31; --tekst: #ece9e6; --graa: #b9b3ad; --kant: #2c4a53; --groen: #3b9156; --ord: #ec7a5f;
+  --mist: #050e11; --mist-tekst: #6b7f85; --tast-brugt-tekst: #4d6168; --tast: #22414a; --tast-tekst: #ece9e6; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--side); color: var(--tekst); font: 16px/1.5 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--hav); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gul); outline-offset: 2px; }
+
+.top { background: var(--hav); color: #fff; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.top-indre { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: .7rem;
+  padding-block: .55rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top img { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+.navn { flex: 1; min-width: 0; line-height: 1.15; }
+.navn b { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.35rem; letter-spacing: .01em; }
+.navn small { font-size: .78rem; opacity: .8; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ikon { background: rgba(255,255,255,.1); border: 0; color: #fff; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
+.tilbage { color: #fff; font-size: .85rem; text-decoration: none; opacity: .85; padding: .3rem .6rem; border-radius: 999px; white-space: nowrap; }
+.tilbage:hover { background: rgba(255,255,255,.12); opacity: 1; }
+.ikon:hover { background: rgba(255,255,255,.2); }
+
+main { max-width: 560px; margin: 0 auto; padding-block: 1rem 2rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.linje { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; font-size: .85rem; color: var(--graa); text-align: center; }
+.maerke { background: var(--gul); color: var(--gul-tekst); font-weight: 700; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; padding: .15rem .55rem; border-radius: 999px; }
+.maerke.oev { background: var(--lyseblaa); }
+
+/* Brættet */
+.braet { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; width: min(100%, 330px); }
+.raekke { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.raekke.ryst { animation: ryst .4s; }
+@keyframes ryst { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.felt { aspect-ratio: 1; max-width: 100%; display: grid; place-items: center; border: 2px solid var(--kant); border-radius: .55rem; background: var(--flade);
+  font-family: var(--serif); font-weight: 600; font-size: clamp(1.5rem, 8vw, 2rem); text-transform: uppercase; color: var(--tekst); position: relative; }
+.felt.fyldt { border-color: var(--graa); animation: pop .12s; }
+@keyframes pop { 50% { transform: scale(1.08); } }
+.felt.richte { background: var(--groen); border-color: var(--groen); color: var(--groen-tekst); }
+.felt.anne { background: var(--gul); border-color: var(--gul); color: var(--gul-tekst); }
+.felt.it { background: var(--mist); border-color: var(--mist); color: var(--mist-tekst); }
+/* Lille mærke i hjørnet, så farverne også kan skelnes uden farvesyn */
+.felt.richte::after, .felt.anne::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+.felt.anne::after { border-radius: 0; transform: rotate(45deg); }
+.felt.vend { animation: vend .5s ease both; }
+@keyframes vend { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.felt.hop { animation: hop .5s ease; }
+@keyframes hop { 40% { transform: translateY(-14px); } }
+
+/* Tastatur */
+.tastatur { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 6px; user-select: none; }
+.tastatur div { display: flex; gap: 4px; justify-content: center; }
+.tast { flex: 1 1 0; min-width: 0; height: 52px; border: 0; border-radius: .4rem; background: var(--tast); color: var(--tast-tekst);
+  font-family: var(--serif); font-weight: 600; font-size: 1.15rem; text-transform: uppercase; padding: 0; }
+.tast.bred { flex: 1.6 1 0; font-family: var(--sans); font-size: .78rem; font-weight: 700; text-transform: none; }
+.tast.gaet { background: var(--gul); color: var(--gul-tekst); }
+.tast.richte { background: var(--groen); color: var(--groen-tekst); }
+.tast.anne { background: var(--gul); color: var(--gul-tekst); }
+.tast.it { background: var(--tast-brugt); color: var(--tast-brugt-tekst); box-shadow: inset 0 0 0 1px var(--kant); text-decoration: line-through; text-decoration-thickness: 2px; }
+.tast:active { transform: translateY(1px); }
+
+/* Besked */
+.besked { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 74px); transform: translateX(-50%); background: var(--tekst); color: var(--side);
+  padding: .55rem 1rem; border-radius: .5rem; font-weight: 600; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .2s; max-width: calc(100% - 32px); text-align: center; }
+.besked.vis { opacity: 1; }
+
+/* Resultat */
+.resultat { width: 100%; background: var(--flade); border-radius: .9rem; box-shadow: 0 1px 3px rgba(14,58,74,.1); overflow: hidden; }
+.res-top { background: var(--hav); color: #fff; padding: 1rem 1.2rem; text-align: center; }
+.res-top p { margin: 0; font-size: .95rem; opacity: .9; }
+.res-top .res-ord { font-family: var(--serif); font-size: 2.6rem; color: #6fd08c; line-height: 1.1; margin: .15rem 0 0; }
+.res-krop { padding: 1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: .8rem; }
+.etiket { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--graa); margin: 0 0 .15rem; }
+.res-krop p { margin: 0; }
+.klasse { font-style: italic; color: var(--graa); font-size: .9rem; }
+.eks { font-family: var(--serif); font-size: 1.1rem; }
+.eks i { display: block; font-family: var(--sans); font-style: normal; color: var(--graa); font-size: .9rem; }
+.knapper { display: flex; flex-wrap: wrap; gap: .5rem; }
+.knap { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; text-decoration: none; border: 0; border-radius: 999px; padding: .6rem 1.1rem; font-weight: 700; font-size: .95rem; }
+.knap.gul { background: var(--gul); color: var(--gul-tekst); }
+.knap.hav { background: var(--hav); color: #fff; }
+.knap.lys { background: var(--tast); color: var(--tast-tekst); }
+.stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; text-align: center; border-top: 1px solid var(--kant); padding-top: .8rem; }
+.stat b { display: block; font-family: var(--serif); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .72rem; color: var(--graa); }
+.nedtael { text-align: center; color: var(--graa); font-size: .9rem; }
+.nedtael b { font-variant-numeric: tabular-nums; color: var(--tekst); }
+
+/* Hjælp */
+.slør { position: fixed; inset: 0; background: rgba(8,24,30,.6); z-index: 30; display: grid; place-items: center; padding: 16px; }
+.boks { background: var(--flade); color: var(--tekst); border-radius: .9rem; max-width: 420px; width: 100%; max-height: 90vh; overflow: auto; padding: 1.2rem 1.3rem 1.3rem; }
+.boks h2 { font-family: var(--serif); font-weight: 600; margin: 0 0 .5rem; font-size: 1.5rem; }
+.boks p { margin: .5rem 0; }
+.eksempel-raekke { display: grid; grid-template-columns: repeat(5, 36px); gap: 4px; margin: .7rem 0 .2rem; }
+.eksempel-raekke .felt { font-size: 1.2rem; border-radius: .4rem; }
+.eksempel-raekke .felt::after { top: 3px; right: 3px; width: 4px; height: 4px; }
+.boks .lille { font-size: .85rem; color: var(--graa); }
+.boks .knap { margin-top: .6rem; width: 100%; }
+@media (prefers-reduced-motion: reduce) { .felt, .raekke { animation: none !important; } }
+@media (max-height: 640px) { .tast { height: 44px; } .braet { width: min(100%, 270px); } }
+</style>
+
+</head>
+<body>
+<header class="top"><div class="top-indre">
+  <a href="../" aria-label="Tebach tæ Sønderjysk Ordbog"><img src="../assets/logo.svg" alt=""></a>
+  <div class="navn"><b>Gæt æ oe</b><small>Et nyt synnejysk oe hver daw</small></div>
+  <a class="tilbage" href="../">Æ ordboch</a>
+  <button class="ikon" id="hjaelpKnap" aria-label="Sådan spiller do"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+</div></header>
+
+<main>
+  <div class="linje"><span class="maerke" id="mode">Dagens oe</span><span id="dagTekst"></span></div>
+  <div class="braet" id="braet" aria-live="polite"></div>
+  <div class="tastatur" id="tastatur" aria-label="Tastatur"></div>
+  <section class="resultat" id="resultat" hidden></section>
+  <div class="linje"><button class="knap lys" id="oevKnap">Øv dæ mæ et tilfældigt oe</button></div>
+</main>
+
+<div class="besked" id="besked" role="status"></div>
+
+<div class="slør" id="hjaelp" hidden>
+  <div class="boks" role="dialog" aria-modal="true" aria-labelledby="hjaelpTitel">
+    <h2 id="hjaelpTitel">Sådan spiller do</h2>
+    <p>Gæt dagens synnejyske oe i seks forsøg. Hvert gæt ska ha fem bogstaver. Do ka bruge æ, ø å å.</p>
+    <p>Æ farre vise, hvo tæt do æ å:</p>
+    <div class="eksempel-raekke"><div class="felt richte">k</div><div class="felt">n</div><div class="felt">e</div><div class="felt">j</div><div class="felt">t</div></div>
+    <p class="lille">Grøn: æ bogstav æ i æ oe å den richte plads.</p>
+    <div class="eksempel-raekke"><div class="felt">t</div><div class="felt">e</div><div class="felt">l</div><div class="felt anne">ø</div><div class="felt">k</div></div>
+    <p class="lille">Gul: æ bogstav æ i æ oe, men et anne staj.</p>
+    <div class="eksempel-raekke"><div class="felt">g</div><div class="felt">l</div><div class="felt">a</div><div class="felt it">n</div><div class="felt">t</div></div>
+    <p class="lille">Mørk: æ bogstav æ it i æ oe. Det bliver ås streget ud å æ tastatur.</p>
+    <p>Do må gætte mæ ålle slags oe, ås rigsdanske. Når do æ færre, ka do se, hva æ oe betyde, å slå det op i æ ordboch.</p>
+    <p class="lille">Der kommer et nyt oe hver daw ved midnat, å det æ det samme for ålle.</p>
+    <button class="knap gul" id="hjaelpLuk">Kom så!</button>
+  </div>
+</div>
+
+<script src="ord.js?v=1"></script>
+<script>
+const START = "2026-12-03";             // dag nr. 1
+const ORDBOG = "../#oe/";
+const LAENGDE = 5, FORSOEG = 6;
+const RAEKKER = ["qwertyuiopå", "asdfghjklæø", "+zxcvbnm-"];
+const ROS = ["Hvodan ku do det?!", "Det vå da fesen!", "Godt gæt!", "Flot!", "Det vå lich å kanten", "Puha, det vå tæt å!"];
+
+// Fast, blandet rækkefølge, så alle får samme oe samme daw
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const raekkefoelge = (() => { const r = mulberry(1920); const a = ORD.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+
+function idagDK() { return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(new Date()); }
+function dagNr(dato) { return Math.round((Date.parse(dato) - Date.parse(START)) / 864e5) + 1; }
+function ordForDag(nr) { const n = ORD.length; return ORD[raekkefoelge[((nr - 1) % n + n) % n]]; }
+
+const gem = { hent(k, s) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : s; } catch { return s; } },
+              saet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+let spil;  // { oe, nr, gaet:[], faerdig, oev }
+const $ = id => document.getElementById(id);
+
+function nytSpil(oev) {
+  if (oev) { spil = { oe: ORD[Math.floor(Math.random() * ORD.length)], nr: null, gaet: [], oev: true }; }
+  else {
+    const dato = idagDK(), nr = dagNr(dato);
+    const gemt = gem.hent("gaet-ae-oe:" + dato, null);
+    spil = { oe: ordForDag(nr), nr, dato, gaet: gemt && gemt.oe === ordForDag(nr).o ? gemt.gaet : [], oev: false };
+  }
+  spil.indtast = "";
+  spil.faerdig = spil.gaet.some(g => g === spil.oe.o) || spil.gaet.length >= FORSOEG;
+  $("mode").textContent = oev ? "Øveoe" : "Dagens oe";
+  $("mode").classList.toggle("oev", !!oev);
+  $("dagTekst").textContent = oev ? "Tæller it mæ i æ statistik" : `Dagens oe nr. ${spil.nr}`;
+  $("oevKnap").textContent = oev ? "Tebach tæ dagens oe" : "Øv dæ mæ et tilfældigt oe";
+  tegnBraet(); tegnTastatur(); $("resultat").hidden = true;
+  if (spil.faerdig) visResultat(false);
+}
+
+function vurder(gaet, oe) {
+  const res = Array(LAENGDE).fill("it"), rest = {};
+  for (let i = 0; i < LAENGDE; i++) { if (gaet[i] === oe[i]) res[i] = "richte"; else rest[oe[i]] = (rest[oe[i]] || 0) + 1; }
+  for (let i = 0; i < LAENGDE; i++) { if (res[i] !== "richte" && rest[gaet[i]]) { res[i] = "anne"; rest[gaet[i]]--; } }
+  return res;
+}
+
+function tegnBraet() {
+  const b = $("braet"); b.innerHTML = "";
+  for (let r = 0; r < FORSOEG; r++) {
+    const rk = document.createElement("div"); rk.className = "raekke";
+    const g = spil.gaet[r] ?? (r === spil.gaet.length ? spil.indtast : "");
+    const v = spil.gaet[r] ? vurder(spil.gaet[r], spil.oe.o) : null;
+    for (let i = 0; i < LAENGDE; i++) {
+      const f = document.createElement("div"); f.className = "felt";
+      if (g[i]) { f.textContent = g[i]; f.classList.add("fyldt"); }
+      if (v) f.classList.add(v[i]);
+      rk.appendChild(f);
+    }
+    b.appendChild(rk);
+  }
+}
+
+function tastStatus() {
+  const s = {}, rang = { it: 0, anne: 1, richte: 2 };
+  for (const g of spil.gaet) vurder(g, spil.oe.o).forEach((v, i) => { if (!(g[i] in s) || rang[v] > rang[s[g[i]]]) s[g[i]] = v; });
+  return s;
+}
+function tegnTastatur() {
+  const t = $("tastatur"), s = tastStatus(); t.innerHTML = "";
+  for (const raekke of RAEKKER) {
+    const d = document.createElement("div");
+    for (const ch of raekke) {
+      const k = document.createElement("button"); k.className = "tast"; k.type = "button";
+      if (ch === "+") { k.textContent = "Gæt"; k.classList.add("bred", "gaet"); k.dataset.k = "Enter"; }
+      else if (ch === "-") { k.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6m0-6-6 6"/></svg>'; k.classList.add("bred"); k.dataset.k = "Backspace"; k.setAttribute("aria-label", "Slet"); }
+      else { k.textContent = ch; k.dataset.k = ch; if (s[ch]) k.classList.add(s[ch]); }
+      d.appendChild(k);
+    }
+    t.appendChild(d);
+  }
+}
+
+let beskedTimer;
+function besked(txt, ms = 1600) { const b = $("besked"); b.textContent = txt; b.classList.add("vis"); clearTimeout(beskedTimer); beskedTimer = setTimeout(() => b.classList.remove("vis"), ms); }
+
+let laast = false;
+function tryk(k) {
+  if (spil.faerdig || laast) return;
+  if (k === "Enter") return gaet();
+  if (k === "Backspace") { spil.indtast = spil.indtast.slice(0, -1); return opdaterRaekke(); }
+  if (/^[a-zæøå]$/.test(k) && spil.indtast.length < LAENGDE) { spil.indtast += k; opdaterRaekke(); }
+}
+function opdaterRaekke() {
+  const rk = $("braet").children[spil.gaet.length]; if (!rk) return;
+  [...rk.children].forEach((f, i) => { const ch = spil.indtast[i] || ""; if (f.textContent !== ch) { f.textContent = ch; f.classList.toggle("fyldt", !!ch); } });
+}
+
+function gaet() {
+  const rk = $("braet").children[spil.gaet.length];
+  if (spil.indtast.length < LAENGDE) { besked("Der vante bogstaver"); rk.classList.remove("ryst"); void rk.offsetWidth; rk.classList.add("ryst"); return; }
+  const g = spil.indtast, v = vurder(g, spil.oe.o);
+  spil.gaet.push(g); spil.indtast = ""; laast = true;
+  const stille = matchMedia("(prefers-reduced-motion: reduce)").matches, trin = stille ? 0 : 250;
+  [...rk.children].forEach((f, i) => setTimeout(() => {
+    f.classList.add("vend"); setTimeout(() => f.classList.add(v[i]), stille ? 0 : 250);
+  }, i * trin));
+  setTimeout(() => {
+    laast = false; tegnTastatur();
+    const vandt = g === spil.oe.o, slut = vandt || spil.gaet.length >= FORSOEG;
+    if (!spil.oev) gem.saet("gaet-ae-oe:" + spil.dato, { oe: spil.oe.o, gaet: spil.gaet });
+    if (slut) {
+      spil.faerdig = true;
+      if (!spil.oev) opdaterStat(vandt);
+      if (vandt) { besked(ROS[spil.gaet.length - 1], 2200); [...rk.children].forEach((f, i) => setTimeout(() => { f.classList.remove("vend"); f.classList.add("hop"); }, i * 90)); }
+      else besked("Øv, det vå it din daw", 2200);
+      setTimeout(() => visResultat(true), stille ? 300 : 1400);
+    }
+  }, LAENGDE * trin + 300);
+}
+
+function opdaterStat(vandt) {
+  const s = gem.hent("gaet-ae-oe:stat", { spillet: 0, vundet: 0, itraek: 0, bedst: 0, sidst: null, fordeling: [0,0,0,0,0,0] });
+  if (s.sidst === spil.dato) return;
+  s.spillet++; s.sidst = spil.dato;
+  if (vandt) { s.vundet++; s.itraek++; s.bedst = Math.max(s.bedst, s.itraek); s.fordeling[spil.gaet.length - 1]++; } else s.itraek = 0;
+  gem.saet("gaet-ae-oe:stat", s);
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KLASSE = { sb: "navneord", vb: "udsagnsord", adj: "tillægsord", adv: "biord", "præp": "forholdsord", udbrud: "udbrud", talord: "talord" };
+
+function visResultat(rul) {
+  const o = spil.oe, vandt = spil.gaet.includes(o.o), r = $("resultat");
+  const stat = gem.hent("gaet-ae-oe:stat", { spillet: 0, vundet: 0, itraek: 0, bedst: 0 });
+  r.innerHTML = `
+    <div class="res-top"><p>${vandt ? `Do fandt æ oe i ${spil.gaet.length} forsøg` : "Æ oe vå"}</p>
+      <p class="res-ord">${esc(o.o)}</p></div>
+    <div class="res-krop">
+      <div><p class="etiket">Betyder</p><p>${esc(o.b)} ${KLASSE[o.k] ? `<span class="klasse">· ${KLASSE[o.k]}</span>` : ""}</p></div>
+      <div><p class="etiket">Eksempel</p><p class="eks">${esc(o.e)}<i>${esc(o.d)}</i></p></div>
+      ${o.v && o.v.length ? `<div><p class="etiket">Skrives også</p><p>${o.v.map(esc).join(", ")}</p></div>` : ""}
+      <div class="knapper">
+        <a class="knap gul" href="${ORDBOG}${encodeURIComponent(o.o)}">Slå æ oe op i æ ordboch</a>
+        <button class="knap hav" id="delKnap" type="button">Del dit resultat</button>
+      </div>
+      ${spil.oev ? `<div class="knapper"><button class="knap lys" id="igen" type="button">Et oe mæ</button></div>` : `
+      <div class="stat"><div><b>${stat.spillet}</b><span>Spillet</span></div><div><b>${stat.spillet ? Math.round(100 * stat.vundet / stat.spillet) : 0}</b><span>Vundet %</span></div>
+        <div><b>${stat.itraek}</b><span>I træk</span></div><div><b>${stat.bedst}</b><span>Bedst i træk</span></div></div>
+      <p class="nedtael">Nyt oe om <b id="nedtael">–</b></p>`}
+    </div>`;
+  r.hidden = false;
+  $("delKnap").onclick = del;
+  if ($("igen")) $("igen").onclick = () => nytSpil(true);
+  if (rul) r.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function del() {
+  const vandt = spil.gaet.includes(spil.oe.o);
+  const felter = { richte: "🟩", anne: "🟨", it: "⬜" };
+  const gitter = spil.gaet.map(g => vurder(g, spil.oe.o).map(v => felter[v]).join("")).join("\n");
+  const txt = `Gæt æ oe ${spil.oev ? "(øveoe)" : "nr. " + spil.nr} · ${vandt ? spil.gaet.length : "X"}/6\n${gitter}\nsønderjyskordbog.dk/spil`;
+  const ok = () => besked("Kopieret. Sæt det ind, wo do vil");
+  try { navigator.clipboard.writeText(txt).then(ok, () => visTekst(txt)); } catch { visTekst(txt); }
+}
+function visTekst(txt) { besked(txt.replace(/\n/g, "  "), 5000); }
+
+setInterval(() => {
+  const el = $("nedtael"); if (!el) return;
+  const nu = new Date(), dk = new Date(nu.toLocaleString("en-US", { timeZone: "Europe/Copenhagen" }));
+  const s = Math.max(0, Math.floor((new Date(dk.getFullYear(), dk.getMonth(), dk.getDate() + 1) - dk) / 1000));
+  el.textContent = [s / 3600, s / 60 % 60, s % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":");
+  if (!spil.oev && idagDK() !== spil.dato) nytSpil(false);
+}, 1000);
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !$("hjaelp").hidden) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === "Enter" || k === "Backspace" || /^[a-zæøå]$/.test(k)) { e.preventDefault(); tryk(k); }
+});
+$("tastatur").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { tryk(b.dataset.k); b.blur(); } });
+$("oevKnap").onclick = () => nytSpil(!spil.oev);
+$("hjaelpKnap").onclick = () => { $("hjaelp").hidden = false; $("hjaelpLuk").focus(); };
+$("hjaelpLuk").onclick = () => { $("hjaelp").hidden = true; $("hjaelpLuk").blur(); gem.saet("gaet-ae-oe:set-hjaelp", true); };
+$("hjaelp").addEventListener("click", e => { if (e.target.id === "hjaelp") $("hjaelpLuk").click(); });
+
+nytSpil(false);
+if (!gem.hent("gaet-ae-oe:set-hjaelp", false)) $("hjaelp").hidden = false;
+</script>
+
+</body>
+</html>
