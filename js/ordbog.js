@@ -66,6 +66,8 @@
     f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
     f_fejl: ["Det gek it å sænd. Prøw igen om lidt.", "Det lykkedes ikke at sende. Prøv igen om lidt."],
     egn: ["Wo saje man det", "Hvor siger man det"],
+    ret_eks: ["Ret æ eksempel", "Ret eksemplet"],
+    nyt_eks: ["Foreslå et eksempel", "Foreslå et eksempel"],
     soeg_igen: ["Finn anne oe", "Find andre ord"],
     laes_mere: ["Læs meje om æ oe →", "Læs mere om ordet →"],
     skrives: ["Skrives også", "Skrives også"],
@@ -234,7 +236,8 @@
           </div>
         </div>
         ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol></div>` : ""}
-        ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
+        <div class="sektion"><h2>Eksempel</h2>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p>` : ""}
+          <button type="button" class="lille-knap eks-knap" data-ret-eks="${esc(o.ord)}">${o.eks ? t("ret_eks") : t("nyt_eks")}</button></div>
         ${o.kilde ? `<div class="sektion"><h2>Kilde</h2><p class="kilde-tekst">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
@@ -385,6 +388,8 @@
       try { await navigator.clipboard.writeText(url); toast(t("link_kop")); } catch (_) { prompt("Kopiér linket:", url); }
       return;
     }
+    const retEks = e.target.closest("[data-ret-eks]");
+    if (retEks) { const o = find(retEks.dataset.retEks); return aabnForslag("ret", retEks.dataset.retEks, { eks: o ? o.eks : "" }); }
     const ret = e.target.closest("[data-ret]");
     if (ret) aabnForslag(find(ret.dataset.ret) ? "ret" : "nyt", ret.dataset.ret);
   });
@@ -392,7 +397,7 @@
   /* ---------- Foreslå et oe / ret et opslag ---------- */
   const dlg = $("forslagDlg");
   let forslagMode = "nyt", forslagOrd = "";
-  function aabnForslag(mode, ord = "") {
+  function aabnForslag(mode, ord = "", fyld = null) {
     forslagMode = mode; forslagOrd = ord;
     $("forslagTitel").textContent = mode === "ret" ? t("f_titel_ret", ord) : t("f_titel_nyt");
     $("forslagIntro").textContent = mode === "ret" ? t("f_intro_ret") : t("f_intro_nyt");
@@ -400,6 +405,7 @@
     $("fOrd").value = ord; $("fOrd").readOnly = mode === "ret";
     $("forslagFejl").textContent = "";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    if (fyld) { $("fEks").value = fyld.eks || ""; $("fEks").focus(); $("fEks").select(); return; }
     (mode === "ret" ? $("fBet") : (ord ? $("fBet") : $("fOrd"))).focus();
   }
   function lukForslag() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
