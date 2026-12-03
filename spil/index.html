@@ -258,7 +258,7 @@ function opdaterRaekke() {
 
 function gaet() {
   const rk = $("braet").children[spil.gaet.length];
-  if (spil.indtast.length < LAENGDE) { besked("Der vante bogstaver"); rk.classList.remove("ryst"); void rk.offsetWidth; rk.classList.add("ryst"); return; }
+  if (spil.indtast.length < LAENGDE) { besked("Dæ vante boochstawe"); rk.classList.remove("ryst"); void rk.offsetWidth; rk.classList.add("ryst"); return; }
   const g = spil.indtast, v = vurder(g, spil.oe.o);
   spil.gaet.push(g); spil.indtast = ""; laast = true;
   const stille = matchMedia("(prefers-reduced-motion: reduce)").matches, trin = stille ? 0 : 250;
@@ -294,7 +294,7 @@ function visResultat(rul) {
   const o = spil.oe, vandt = spil.gaet.includes(o.o), r = $("resultat");
   const stat = gem.hent("gaet-ae-oe:stat", { spillet: 0, vundet: 0, itraek: 0, bedst: 0 });
   r.innerHTML = `
-    <div class="res-top"><p>${vandt ? `Do fandt æ oe i ${spil.gaet.length} forsøg` : "Æ oe vå"}</p>
+    <div class="res-top"><p>${vandt ? `Do fandt æ oe i ${spil.gaet.length} forsøch` : "Æ oe vå"}</p>
       <p class="res-ord">${esc(o.o)}</p></div>
     <div class="res-krop">
       <div><p class="etiket">Betyder</p><p>${esc(o.b)} ${KLASSE[o.k] ? `<span class="klasse">· ${KLASSE[o.k]}</span>` : ""}</p></div>
