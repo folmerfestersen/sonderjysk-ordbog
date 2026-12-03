@@ -31,19 +31,19 @@
     retning_sj: ["Synnejysk → Rigsdansk", "Sønderjysk → Rigsdansk"],
     ov_note1: ["Æ æwersætter kende ca.", "Oversætteren kender ca."],
     ov_note2: ["oe å bruge synnejyske regler som \"æ\" foran i stedet for -en/-et. Den æ it perfekt, så brug den mæ et gran salt.", "ord og bruger sønderjyske regler som \"æ\" foran i stedet for -en/-et. Den er ikke perfekt, så brug den med et gran salt."],
-    lyt: ["Lyt å læs mere", "Lyt og læs mere"],
+    lyt: ["Lyt å løjs meje", "Lyt og læs mere"],
     titel: ["Sønderjysk Ordbog – slå synnejyske oe op å æwersæt", "Sønderjysk Ordbog – slå sønderjyske ord op og oversæt"],
     antal: [n => `Æ ordboch hæ ${n} opslag.`, n => `Ordbogen har ${n} opslag.`],
     lbl_sj: ["Synnejysk", "Sønderjysk"],
     del: ["Del", "Del"],
     ret: ["Ret elle foreslå", "Ret eller foreslå"],
     tebach: ["← Tebach tæ æ ordboch", "← Tilbage til ordbogen"],
-    viser80: ["Viser æ føeste 80. Søg mere præcist for å finne resten.", "Viser de første 80. Søg mere præcist for at finde resten."],
+    viser80: ["Viser æ føeste 80. Søg meje præcist for å finne resten.", "Viser de første 80. Søg mere præcist for at finde resten."],
     ukendt: ["Det oe kende vi it endnu. Kende do det? Så hjælp wos mæ å skriw det ind.", "Det ord kender vi ikke endnu. Kender du det? Så hjælp os med at skrive det ind."],
     tilfaeldige: ["Tilfældige oe fra æ ordboch", "Tilfældige ord fra ordbogen"],
     paa: [(n, b) => `${n} oe å ${b}`, (n, b) => `${n} ord på ${b}`],
     oe: [n => `${n} oe`, n => `${n} ord`],
-    tak: ["Mange tak! Vi kigge på det.", "Mange tak! Vi kigger på det."],
+    tak: ["Mange tak! Vi kikke å det.", "Mange tak! Vi kigger på det."],
     link_kop: ["Æ link æ kopieret", "Linket er kopieret"],
     tekst_kop: ["Æ tekst æ kopieret!", "Teksten er kopieret!"],
     henter: ["Henter æ oe…", "Henter ordene…"],
@@ -68,11 +68,11 @@
     f_fejl: ["Det gek it å sænd. Prøw igen om lidt.", "Det lykkedes ikke at sende. Prøv igen om lidt."],
     egn: ["Wo saje man det", "Hvor siger man det"],
     soeg_igen: ["Finn anne oe", "Find andre ord"],
-    laes_mere: ["Læs meje om æ oe →", "Læs mere om ordet →"],
+    laes_mere: ["Løjs meje om æ oe →", "Læs mere om ordet →"],
     skrives: ["Skrives også", "Skrives også"],
     bund_af: ["Æ ordboch æ lavet a Mikkel Folmer Festersen å Tobias Lindhardt Jensen.", "Ordbogen er lavet af Mikkel Folmer Festersen og Tobias Lindhardt Jensen."],
     bund_note: ["Ingen cookies å ingen sporing. Vi tælle kun besøg å opslag, uden å vide, hvem do æ.", "Ingen cookies og ingen sporing. Vi tæller kun besøg og opslag uden at vide, hvem du er."],
-    fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
+    fejl: ["Ku it hent æ ordboch. Prøw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
   };
   let sprog = "sj";
   try { if (localStorage.getItem("ordbog-sprog") === "da") sprog = "da"; } catch (_) {}
