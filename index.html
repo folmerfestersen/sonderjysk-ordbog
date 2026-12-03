@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sønderjysk Ordbog – slå synnejyske oe op å æwersæt</title>
   <meta name="description" content="Sønderjysk–dansk ordbog med oversætter. Slå synnejyske oe op, elle æwersæt din sætning tæ synnejysk.">
-  <meta name="theme-color" content="#f6f1e6">
+  <meta name="theme-color" content="#0e3a4a">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <meta property="og:title" content="Sønderjysk Ordbog">
   <meta property="og:description" content="Slå synnejyske oe op, elle æwersæt din sætning tæ synnejysk.">
-  <link rel="stylesheet" href="css/stil.css?v=8">
+  <link rel="stylesheet" href="css/stil.css?v=11">
 </head>
 <body>
   <header class="top">
@@ -50,6 +50,9 @@
       </div>
 
       <article id="artikel" hidden></article>
+      <div class="soeg-bund" id="soegBund" hidden>
+        <div class="kort-mærke" data-t="soeg_igen">Finn anne oe</div>
+      </div>
       <p class="status" id="status"></p>
       <div class="chips" id="chips"></div>
       <ul class="liste" id="liste"></ul>
@@ -156,6 +159,19 @@
     </section>
   </main>
 
+  <footer class="bund">
+    <div class="bund-indre">
+      <div class="bund-brand"><img src="assets/logo.svg" alt="" width="40" height="40"><div><b>Sønderjysk Ordbog</b><span data-t="bund_af">Æ ordboch æ lavet a Mikkel Folmer Festersen å Tobias Lindhardt Jensen.</span></div></div>
+      <nav class="bund-links" aria-label="Sider i bunden">
+        <a href="#ordbog">Ordbog</a>
+        <a href="#oversaet" data-t="fane_oversaet">Æwersæt</a>
+        <a href="#om" data-t="fane_om">Om æ sproch</a>
+        <button type="button" id="foreslaaBund" data-t="nyt_knap">＋ Foreslå et oe</button>
+      </nav>
+      <p class="bund-note" data-t="bund_note">Ingen cookies å ingen sporing. Vi tælle kun besøg å opslag, uden å vide, hvem do æ.</p>
+    </div>
+  </footer>
+
   <dialog id="forslagDlg" aria-labelledby="forslagTitel">
     <form method="dialog" id="forslagForm">
       <h2 id="forslagTitel"></h2>
@@ -183,6 +199,6 @@
   <div id="toast" role="status"></div>
 
   <script src="https://folmerfestersen.github.io/MojnBot/js/oversaetter.js?v=32"></script>
-  <script src="js/ordbog.js?v=23"></script>
+  <script src="js/ordbog.js?v=25"></script>
 </body>
 </html>

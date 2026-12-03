@@ -66,6 +66,13 @@
     f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
     f_fejl: ["Det gek it å sænd. Prøw igen om lidt.", "Det lykkedes ikke at sende. Prøv igen om lidt."],
     egn: ["Wo saje man det", "Hvor siger man det"],
+    ret_eks: ["Ret æ eksempel", "Ret eksemplet"],
+    nyt_eks: ["Foreslå et eksempel", "Foreslå et eksempel"],
+    soeg_igen: ["Finn anne oe", "Find andre ord"],
+    laes_mere: ["Læs meje om æ oe →", "Læs mere om ordet →"],
+    skrives: ["Skrives også", "Skrives også"],
+    bund_af: ["Æ ordboch æ lavet a Mikkel Folmer Festersen å Tobias Lindhardt Jensen.", "Ordbogen er lavet af Mikkel Folmer Festersen og Tobias Lindhardt Jensen."],
+    bund_note: ["Ingen cookies å ingen sporing. Vi tælle kun besøg å opslag, uden å vide, hvem do æ.", "Ingen cookies og ingen sporing. Vi tæller kun besøg og opslag uden at vide, hvem du er."],
     fejl: ["Ku it hent æ ordboch. Præw igen om lidt.", "Kunne ikke hente ordbogen. Prøv igen om lidt."]
   };
   let sprog = "sj";
@@ -200,6 +207,18 @@
 
   /* ---------- Ordside (som en artikel i Den Danske Ordbog) ---------- */
   const artikel = $("artikel");
+  // Når man står på et oe, forsvinder det blå felt i toppen, og søgefeltet flytter ned under opslaget
+  const soegForm = $("soegForm"), soegHjem = soegForm.parentNode;
+  function placerSoeg() {
+    const paaOe = !artikel.hidden && !$("fane-ordbog").hidden;
+    document.body.classList.toggle("paa-oe", paaOe);
+    const maal = paaOe ? $("soegBund") : soegHjem;
+    $("soegBund").hidden = !paaOe;
+    if (soegForm.parentNode === maal) return;
+    const fokus = document.activeElement === soeg;
+    if (paaOe) maal.append(soegForm); else soegHjem.insertBefore(soegForm, $("foreslaaNyt"));
+    if (fokus) { soeg.focus(); const n = soeg.value.length; try { soeg.setSelectionRange(n, n); } catch (_) {} }
+  }
   function visArtikel(o) {
     const bet = o.betydning ? betydninger(o) : (o.dansk.length ? [o.dansk.join(", ")] : []);
     const betTekst = norm(o.betydning);
@@ -217,7 +236,8 @@
           </div>
         </div>
         ${bet.length ? `<div class="sektion"><h2>Betydning${bet.length > 1 ? "er" : ""}</h2><ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol></div>` : ""}
-        ${o.eks ? `<div class="sektion"><h2>Eksempel</h2><p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p></div>` : ""}
+        <div class="sektion"><h2>Eksempel</h2>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p><p class="eksempel-da">${esc(o.eksDa)}</p>` : ""}
+          <button type="button" class="lille-knap eks-knap" data-ret-eks="${esc(o.ord)}">${o.eks ? t("ret_eks") : t("nyt_eks")}</button></div>
         ${o.kilde ? `<div class="sektion"><h2>Kilde</h2><p class="kilde-tekst">${o.kilde.u ? `<a href="${esc(o.kilde.u)}" target="_blank" rel="noopener">${esc(o.kilde.t)}</a>` : esc(o.kilde.t)}</p></div>` : ""}
         <div class="sektion"><h2>Ord i nærheden</h2><div class="chips">${naer.map(x => `<a href="${ordLink(x)}">${esc(x.ord)}</a>`).join("")}</div></div>
         <div class="handl">
@@ -230,6 +250,7 @@
     $("dagensKort").hidden = true; $("bogstavKort").hidden = true;
     status.textContent = ""; chips.innerHTML = ""; liste.innerHTML = "";
     document.title = `${o.vis} – Sønderjysk Ordbog`;
+    placerSoeg();
     window.scrollTo(0, 0);
   }
   function skjulArtikel() {
@@ -237,6 +258,8 @@
     artikel.hidden = true; $("bogstavKort").hidden = false;
     if ($("dagens").innerHTML) $("dagensKort").hidden = false;
     document.title = t("titel");
+    placerSoeg();
+    window.scrollTo(0, 0);
   }
 
   function vis(liste_, q, overskrift) {
@@ -309,6 +332,7 @@
 
   /* ---------- Dagens oe ----------
      Er der planlagt et oe i dashboardet til i dag, vises det. Ellers vælger databasen et tilfældigt, der holder hele dagen. */
+  let dagensOe = null;
   async function dagensOrd() {
     if (DB_URL) {
       try {
@@ -324,7 +348,17 @@
     autoDagensOrd();
   }
   function visDagens(o) {
-    $("dagens").innerHTML = `<a class="dagens-link" href="${ordLink(o)}"><span class="opslagsord">${esc(o.vis)}</span><span class="ordklasse">${esc(o.klasse)}</span><span class="kort-bet">${esc(betydninger(o).join("; "))}</span></a>${o.eks ? `<p class="eksempel">${esc(o.eks)}</p>` : ""}`;
+    const bet = betydninger(o);
+    $("dagens").innerHTML = `
+      <a class="dagens-ord" href="${ordLink(o)}"><span class="opslagsord">${esc(o.vis)}</span>${o.klasse ? `<span class="ordklasse">${esc(o.klasse)}</span>` : ""}</a>
+      ${bet.length > 1 ? `<ol class="betydninger">${bet.map(b => `<li>${esc(b)}</li>`).join("")}</ol>` : `<p class="dagens-bet">${esc(bet[0] || "")}</p>`}
+      ${o.eks ? `<blockquote class="dagens-eks"><p class="eksempel">${esc(o.eks)}</p>${o.eksDa ? `<p class="eksempel-da">${esc(o.eksDa)}</p>` : ""}</blockquote>` : ""}
+      ${o.varianter.length || o.egn ? `<div class="dagens-fakta">
+        ${o.varianter.length ? `<span><b>${t("skrives")}</b> ${o.varianter.map(v => esc(o.navn ? stort(v) : v)).join(", ")}</span>` : ""}
+        ${o.egn ? `<span><b>${t("egn")}</b> ${esc(o.egn)}</span>` : ""}
+      </div>` : ""}
+      <a class="dagens-mere" href="${ordLink(o)}">${t("laes_mere")}</a>`;
+    dagensOe = o;
     if (artikel.hidden) $("dagensKort").hidden = false;
   }
   function autoDagensOrd() {
@@ -354,6 +388,8 @@
       try { await navigator.clipboard.writeText(url); toast(t("link_kop")); } catch (_) { prompt("Kopiér linket:", url); }
       return;
     }
+    const retEks = e.target.closest("[data-ret-eks]");
+    if (retEks) { const o = find(retEks.dataset.retEks); return aabnForslag("ret", retEks.dataset.retEks, { eks: o ? o.eks : "" }); }
     const ret = e.target.closest("[data-ret]");
     if (ret) aabnForslag(find(ret.dataset.ret) ? "ret" : "nyt", ret.dataset.ret);
   });
@@ -361,7 +397,7 @@
   /* ---------- Foreslå et oe / ret et opslag ---------- */
   const dlg = $("forslagDlg");
   let forslagMode = "nyt", forslagOrd = "";
-  function aabnForslag(mode, ord = "") {
+  function aabnForslag(mode, ord = "", fyld = null) {
     forslagMode = mode; forslagOrd = ord;
     $("forslagTitel").textContent = mode === "ret" ? t("f_titel_ret", ord) : t("f_titel_nyt");
     $("forslagIntro").textContent = mode === "ret" ? t("f_intro_ret") : t("f_intro_nyt");
@@ -369,9 +405,11 @@
     $("fOrd").value = ord; $("fOrd").readOnly = mode === "ret";
     $("forslagFejl").textContent = "";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    if (fyld) { $("fEks").value = fyld.eks || ""; $("fEks").focus(); $("fEks").select(); return; }
     (mode === "ret" ? $("fBet") : (ord ? $("fBet") : $("fOrd"))).focus();
   }
   function lukForslag() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
+  $("foreslaaBund").addEventListener("click", () => aabnForslag("nyt", ""));
   $("foreslaaNyt").addEventListener("click", () => aabnForslag("nyt", soeg.value.trim() && !find(soeg.value) ? norm(soeg.value) : ""));
   $("forslagAnnuller").addEventListener("click", lukForslag);
   $("forslagForm").addEventListener("submit", async e => {
@@ -490,6 +528,7 @@
     $("fane-oversaet").hidden = navn !== "oversaet";
     $("fane-om").hidden = navn !== "om";
     document.querySelectorAll("[data-fane]").forEach(a => a.classList.toggle("aktiv", a.dataset.fane === navn));
+    placerSoeg();
   }
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -519,6 +558,7 @@
     if (!opslag.length) return;
     $("antal").textContent = t("antal", opslag.length.toLocaleString("da-DK"));
     bygBogstaver();
+    if (dagensOe) visDagens(dagensOe);
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith("oe/")) route();
     else { document.title = t("titel"); if (soeg.value.trim()) soegEfter(soeg.value); else tilfaeldige(); }

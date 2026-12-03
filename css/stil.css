@@ -1,13 +1,13 @@
 :root {
-  --navy: #072c4f; --navy-2: #0d3a63; --side: #f2f4f7; --flade: #fff; --tekst: #1c1917; --graa: #57534e; --daempet: #78716c;
-  --kant: #e2e5ea; --rød: #ca2323; --gul: #f2c230; --lyseblå: #9fd0ef; --chip: #e7e5e4; --chip-mørk: #57534e;
+  --navy: #0e3a4a; --navy-2: #14505f; --side: #f4f2ef; --flade: #fff; --tekst: #1c1917; --graa: #57534e; --daempet: #78716c;
+  --kant: #e3ded8; --rød: #ca2323; --gul: #f2c230; --ord: #a8321e; --ord-paa-navy: #ec7a5f; --lyseblå: #9fd0ef; --chip: #e7e5e4; --chip-mørk: #57534e;
   --serif: "minion-pro", Georgia, Cambria, "Times New Roman", Times, serif;
   --sans: Satoshi, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif;
   --maxw: 900px;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --side: #10151c; --flade: #19202a; --tekst: #ece9e6; --graa: #c3beb8; --daempet: #9a948e; --kant: #2a3340;
-    --rød: #f06b5f; --chip: #2a3340; --chip-mørk: #9fd0ef; }
+  :root { --side: #0b1a1f; --flade: #132a31; --tekst: #ece9e6; --graa: #c3beb8; --daempet: #9a948e; --kant: #22414a;
+    --rød: #f06b5f; --ord: #ec7a5f; --chip: #22414a; --chip-mørk: #9fd0ef; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--side); color: var(--tekst); font: 18px/1.55 var(--sans); min-height: 100dvh; display: flex; flex-direction: column; }
@@ -52,13 +52,11 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .soeg input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1.05rem; color: #1c1917; min-width: 0; }
 
 /* Kort */
-.kort { background: var(--flade); border-radius: .9rem; padding: 1.2rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(7,44,79,.06); }
+.kort { background: var(--flade); border-radius: .9rem; padding: 1.2rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(14,58,74,.07); }
 .kort-mærke { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--daempet); border-bottom: 1px solid var(--kant);
   padding-bottom: .55rem; margin: -.2rem -1.5rem 1rem; padding-left: 1.5rem; }
 .kort-titel h1 { font-family: var(--serif); font-weight: 400; font-size: 2.2rem; margin: 0; color: var(--tekst); }
 .kort-titel p { margin: .3rem 0 0; color: var(--graa); }
-#dagens { cursor: pointer; }
-#dagens .opslagsord { font-size: 3rem; }
 
 /* Bogstaver */
 .bogstaver { display: flex; flex-wrap: wrap; gap: .3rem; }
@@ -79,9 +77,9 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 
 /* Opslag (som en ordbogsartikel) */
 .liste { list-style: none; padding: 0; margin: 0; }
-.opslag { background: var(--flade); border-radius: .9rem; margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(7,44,79,.06); overflow: hidden; scroll-margin-top: 80px; }
+.opslag { background: var(--flade); border-radius: .9rem; margin-bottom: 1rem; box-shadow: 0 1px 2px rgba(14,58,74,.07); overflow: hidden; scroll-margin-top: 80px; }
 .opslag-top { padding: 1.3rem 1.6rem 1rem; }
-.opslagsord { font-family: var(--serif); color: var(--rød); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; margin: 0; font-weight: 400;
+.opslagsord { font-family: var(--serif); color: var(--ord); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1; margin: 0; font-weight: 400;
   display: inline; overflow-wrap: anywhere; }
 .ordklasse { font-size: 1rem; color: var(--graa); margin-left: .6rem; }
 .felter { margin-top: 1rem; display: grid; gap: .45rem; }
@@ -112,10 +110,10 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .retning button.valgt { background: var(--chip-mørk); color: #fff; }
 .oversaetter { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 @media (max-width: 700px) { .oversaetter { grid-template-columns: 1fr; } }
-.felt { background: var(--flade); border-radius: .9rem; padding: 1rem 1.3rem; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(7,44,79,.06); }
+.felt { background: var(--flade); border-radius: .9rem; padding: 1rem 1.3rem; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(14,58,74,.07); }
 .felt label { align-self: flex-start; margin-bottom: .6rem; }
 .felt textarea { border: 0; outline: 0; resize: vertical; background: transparent; font: inherit; font-size: 1.15rem; color: var(--tekst); min-height: 8rem; }
-.til { font-family: var(--serif); font-size: 1.45rem; line-height: 1.4; min-height: 8rem; white-space: pre-wrap; flex: 1; color: var(--rød); }
+.til { font-family: var(--serif); font-size: 1.45rem; line-height: 1.4; min-height: 8rem; white-space: pre-wrap; flex: 1; color: var(--ord); }
 .til:empty::before { content: "…"; color: var(--daempet); }
 .felt-bund { display: flex; gap: .4rem; justify-content: flex-end; flex-wrap: wrap; margin-top: .7rem; }
 .ord-for-ord { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
@@ -124,8 +122,6 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .ord-for-ord b { font-family: var(--serif); font-size: 1.05rem; }
 .note { color: var(--daempet); font-size: .85rem; margin-top: 1.4rem; }
 
-.bund { background: var(--navy); color: rgba(255,255,255,.85); text-align: center; font-size: .85rem; padding: 1.2rem 1rem; }
-.bund a { color: #fff; }
 #toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--navy);
   color: #fff; padding: .6rem 1.1rem; border-radius: 999px; font-size: .9rem; transition: opacity .2s, transform .2s; z-index: 50; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
 #toast.vis { opacity: 1; transform: translate(-50%, 0); }
@@ -135,14 +131,11 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .opslag-link { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; padding: .8rem 1.4rem; text-decoration: none; }
 .opslag-link:hover { background: color-mix(in srgb, var(--gul) 10%, var(--flade)); }
 .opslagsord.lille { font-size: 1.7rem; }
-.opslag .ordklasse, .dagens-link .ordklasse { font-size: .95rem; font-style: italic; color: var(--graa); margin-left: 0; }
+.opslag .ordklasse { font-size: .95rem; font-style: italic; color: var(--graa); margin-left: 0; }
 .kort-bet { color: var(--tekst); font-size: 1rem; }
 .opslag-top .ordklasse { margin-left: .7rem; }
-.dagens-link { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; text-decoration: none; }
-.dagens-link .opslagsord { font-size: 3rem; }
 .eksempel { font-family: var(--serif); font-style: italic; font-size: 1.2rem; margin: .2rem 0 0; }
 .eksempel-da { color: var(--graa); font-size: .95rem; margin: .15rem 0 0; }
-#dagens .eksempel { font-size: 1.05rem; color: var(--graa); }
 #artikel .opslagsord { font-size: clamp(3rem, 10vw, 5.5rem); }
 #artikel .sektion .chips { margin: 0; }
 .varianter { color: var(--graa); font-size: .95rem; }
@@ -153,10 +146,10 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .om h2 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; margin: 1.6rem 0 .4rem; }
 .om p, .om li { font-size: 1.02rem; max-width: 68ch; }
 .om .ingress { font-size: 1.15rem; color: var(--graa); }
-.om sup a { color: var(--rød); text-decoration: none; font-size: .75em; padding: 0 .1em; }
+.om sup a { color: var(--ord); text-decoration: none; font-size: .75em; padding: 0 .1em; }
 .om .traek { display: grid; gap: .7rem; margin: .8rem 0; padding: 0; list-style: none; }
 .om .traek li { background: var(--side); border-radius: .6rem; padding: .7rem 1rem; max-width: none; }
-.om .traek b { font-family: var(--serif); color: var(--rød); font-weight: 400; font-size: 1.15rem; display: block; }
+.om .traek b { font-family: var(--serif); color: var(--ord); font-weight: 400; font-size: 1.15rem; display: block; }
 .om .kilder { font-size: .9rem; color: var(--graa); padding-left: 1.3rem; }
 .om .kilder li { margin: .3rem 0; font-size: .9rem; }
 .om .kilder a { color: var(--navy); }
@@ -166,7 +159,7 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 .foreslaa-knap { margin-top: 1rem; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .4rem 1rem; font: inherit; font-size: .9rem; cursor: pointer; }
 .foreslaa-knap:hover { background: rgba(255,255,255,.1); border-color: var(--gul); }
 #forslagDlg { border: 0; border-radius: 14px; padding: 0; width: min(520px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
-#forslagDlg::backdrop { background: rgba(11,42,74,.55); }
+#forslagDlg::backdrop { background: rgba(14,58,74,.55); }
 #forslagForm { padding: 1.4rem 1.5rem 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
 #forslagForm h2 { margin: 0; font-family: var(--serif); color: var(--navy); }
 .dlg-intro { margin: 0 0 .2rem; color: #57534e; font-size: .92rem; }
@@ -183,3 +176,52 @@ main { flex: 1; width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 1.
 /* Knapper på opslag i samme navy-stil som de øvrige handlingsknapper */
 .handl .lille-knap { background: var(--navy); color: #fff; }
 .handl .lille-knap:hover { background: var(--navy-2); color: #fff; box-shadow: inset 0 -2px 0 var(--gul); }
+
+/* ---------- Gule oe på navy ---------- */
+#artikel .opslag-top { background: var(--navy); color: #fff; padding: 1.6rem 1.6rem 1.3rem; }
+#artikel .opslag-top .opslagsord { color: var(--ord-paa-navy); }
+#artikel .opslag-top .ordklasse { color: rgba(255,255,255,.75); }
+#artikel .opslag-top .mærke { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); color: rgba(255,255,255,.85); }
+#artikel .opslag-top .vaerdi a { color: var(--lyseblå); }
+#artikel .opslag-top .varianter { color: rgba(255,255,255,.75); }
+
+/* ---------- Æ oe i daw som blikfang ---------- */
+#dagensKort { background: var(--navy); color: #fff; padding: 1.6rem 2rem 1.8rem; border-radius: 1.1rem; box-shadow: 0 10px 30px rgba(14,58,74,.18);
+  position: relative; overflow: hidden; }
+#dagensKort::after { content: "Æ"; position: absolute; right: -.08em; bottom: -.32em; font-family: var(--serif); font-size: 15rem; line-height: 1;
+  color: rgba(255,255,255,.05); pointer-events: none; }
+#dagensKort .kort-mærke { color: var(--gul); border-bottom-color: rgba(255,255,255,.14); margin: -.4rem -2rem 1.2rem; padding-left: 2rem; font-weight: 600; }
+#dagens { position: relative; z-index: 1; }
+.dagens-ord { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; text-decoration: none; }
+.dagens-ord .opslagsord { color: var(--ord-paa-navy); font-size: clamp(3rem, 11vw, 5rem); }
+.dagens-ord .ordklasse { color: rgba(255,255,255,.7); font-style: italic; }
+.dagens-bet { font-size: 1.25rem; margin: .6rem 0 0; }
+#dagens .betydninger { font-size: 1.15rem; margin-top: .6rem; }
+.dagens-eks { margin: 1.1rem 0 0; padding: .2rem 0 .2rem 1rem; border-left: 3px solid var(--gul); }
+.dagens-eks .eksempel { font-size: 1.3rem; margin: 0; }
+.dagens-eks .eksempel-da { color: rgba(255,255,255,.7); }
+.dagens-fakta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 1.1rem; font-size: .95rem; color: rgba(255,255,255,.85); }
+.dagens-fakta b { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); font-weight: 600; margin-right: .35rem; }
+.dagens-mere { display: inline-block; margin-top: 1.3rem; background: var(--gul); color: var(--navy); font-weight: 600; font-size: .9rem;
+  text-decoration: none; padding: .45rem 1.1rem; border-radius: 999px; }
+.dagens-mere:hover { background: #fff; }
+@media (max-width: 620px) { #dagensKort { padding: 1.3rem 1.3rem 1.5rem; } #dagensKort .kort-mærke { margin: -.3rem -1.3rem 1rem; padding-left: 1.3rem; } }
+
+/* ---------- Når man står på et oe ---------- */
+.paa-oe .helt { display: none; }
+.soeg-bund { background: var(--navy); border-radius: .9rem; padding: 1.1rem 1.5rem 1.4rem; margin-top: 1rem; }
+.soeg-bund .kort-mærke { color: var(--gul); border-bottom-color: rgba(255,255,255,.14); font-weight: 600; }
+.soeg-bund .soeg { max-width: none; box-shadow: none; }
+
+/* ---------- Bund ---------- */
+.bund { background: var(--navy); color: rgba(255,255,255,.85); font-size: .9rem; padding: 2.2rem 1rem 2.4rem; margin-top: 1rem; }
+.bund-indre { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 1.2rem 2rem; align-items: start; }
+.bund-brand { display: flex; gap: .9rem; align-items: flex-start; }
+.bund-brand img { border-radius: 8px; flex-shrink: 0; }
+.bund-brand b { display: block; color: #fff; font-family: var(--serif); font-weight: 400; font-size: 1.2rem; margin-bottom: .15rem; }
+.bund-links { display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; }
+.bund-links a, .bund-links button { color: #fff; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.bund-links a:hover, .bund-links button:hover { color: var(--gul); }
+.bund-note { grid-column: 1 / -1; margin: 0; padding-top: 1.1rem; border-top: 1px solid rgba(255,255,255,.14); font-size: .8rem; color: rgba(255,255,255,.6); }
+@media (max-width: 620px) { .bund-indre { grid-template-columns: 1fr; } .bund-links { flex-direction: row; flex-wrap: wrap; gap: .5rem 1.2rem; } }
+.eks-knap { margin-top: .8rem; }
