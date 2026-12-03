@@ -52,6 +52,7 @@
     f_bet: ["Hva betye det å rigsdansk?", "Hvad betyder det på rigsdansk?"],
     f_stav: ["Anne måe å stav det (valgfrit)", "Andre måder at stave det på (valgfrit)"],
     f_eks: ["En sætning mæ æ oe (valgfrit)", "En sætning med ordet (valgfrit)"],
+    f_eks_da: ["Æ samme sætning å rigsdansk (valgfrit)", "Samme sætning på rigsdansk (valgfrit)"],
     f_egn: ["Wo saje man det sådan? (valgfrit)", "Hvor siger man det sådan? (valgfrit)"],
     f_egn_ph: ["Fx Als, Haderslev-egnen elle Tønder", "Fx Als, Haderslev-egnen eller Tønder"],
     f_kom: ["Nau andet? (valgfrit)", "Andet? (valgfrit)"],
@@ -386,22 +387,23 @@
       return;
     }
     const ret = e.target.closest("[data-ret]");
-    if (ret) { const o = find(ret.dataset.ret); aabnForslag(o ? "ret" : "nyt", ret.dataset.ret, o ? { eks: o.eks } : null); }
+    if (ret) { const o = find(ret.dataset.ret); aabnForslag(o ? "ret" : "nyt", ret.dataset.ret, o ? { eks: o.eks, eksDa: o.eksDa } : null); }
   });
 
   /* ---------- Foreslå et oe / ret et opslag ---------- */
   const dlg = $("forslagDlg");
-  let forslagMode = "nyt", forslagOrd = "";
+  let forslagMode = "nyt", forslagOrd = "", foerEks = "", foerEksDa = "";
   function aabnForslag(mode, ord = "", fyld = null) {
     forslagMode = mode; forslagOrd = ord;
     $("forslagTitel").textContent = mode === "ret" ? t("f_titel_ret", ord) : t("f_titel_nyt");
     $("forslagIntro").textContent = mode === "ret" ? t("f_intro_ret") : t("f_intro_nyt");
-    ["fOrd", "fBet", "fStav", "fEks", "fEgn", "fKom"].forEach(id => { $(id).value = ""; });
+    ["fOrd", "fBet", "fStav", "fEks", "fEksDa", "fEgn", "fKom"].forEach(id => { $(id).value = ""; });
     $("fOrd").value = ord; $("fOrd").readOnly = mode === "ret";
     $("forslagFejl").textContent = "";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-    // Ved "Ret elle foreslå" står ordets eksempel i feltet, så man kan rette direkte i det
-    if (fyld) $("fEks").value = fyld.eks || "";
+    // Ved "Ret elle foreslå" står ordets eksempel (og den rigsdanske oversættelse) i felterne, så man kan rette direkte i dem
+    foerEks = fyld ? fyld.eks || "" : ""; foerEksDa = fyld ? fyld.eksDa || "" : "";
+    $("fEks").value = foerEks; $("fEksDa").value = foerEksDa;
     (mode === "ret" ? $("fBet") : (ord ? $("fBet") : $("fOrd"))).focus();
   }
   function lukForslag() { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
@@ -411,10 +413,13 @@
   $("forslagForm").addEventListener("submit", async e => {
     e.preventDefault();
     const v = id => $(id).value.trim();
+    // Et uændret eksempel tæller ikke som en rettelse
+    const eks = v("fEks") === foerEks.trim() ? "" : v("fEks");
+    const eksDa = v("fEksDa") === foerEksDa.trim() ? "" : v("fEksDa");
     const ord = v("fOrd");
     if (!ord) { $("forslagFejl").textContent = t("f_mangler_ord"); return; }
     if (forslagMode === "nyt" && !v("fBet")) { $("forslagFejl").textContent = t("f_mangler_bet"); return; }
-    const dele = [["Betydning", v("fBet")], ["Stavemåder", v("fStav")], ["Eksempel", v("fEks")], ["Egn", v("fEgn")], ["Kommentar", v("fKom")]]
+    const dele = [["Betydning", v("fBet")], ["Stavemåder", v("fStav")], ["Eksempel", eks], ["Eksempel på rigsdansk", eksDa], ["Egn", v("fEgn")], ["Kommentar", v("fKom")]]
       .filter(([, x]) => x).map(([n, x]) => `${n}: ${x}`);
     if (!dele.length) { $("forslagFejl").textContent = t("f_mangler_nau"); return; }
     if (DB_URL) {
@@ -425,7 +430,7 @@
         const r = await db("forslag", {
           type: forslagMode === "nyt" ? "nyt" : "ret", ord: ord.slice(0, 120),
           betydning: v("fBet").slice(0, 600) || null, stavemaader: v("fStav").slice(0, 300) || null,
-          eksempel: v("fEks").slice(0, 600) || null, egn: v("fEgn").slice(0, 120) || null, kommentar: v("fKom").slice(0, 1500) || null
+          eksempel: eks.slice(0, 600) || null, ...(eksDa ? { eksempel_da: eksDa.slice(0, 600) } : {}), egn: v("fEgn").slice(0, 120) || null, kommentar: v("fKom").slice(0, 1500) || null
         });
         ok = r.ok;
       } catch (_) {}

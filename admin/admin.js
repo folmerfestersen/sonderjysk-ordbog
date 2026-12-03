@@ -216,7 +216,7 @@ async function visForslag() {
   FORSLAG = data;
   $("forslagListe").innerHTML = data.length ? data.map(f => {
     const findes = ORD.find(o => o.ord.toLowerCase() === f.ord.toLowerCase());
-    const rk = [["Betydning", f.betydning], ["Stavemåder", f.stavemaader], ["Eksempel", f.eksempel], ["Egn", f.egn], ["Kommentar", f.kommentar]].filter(x => x[1]);
+    const rk = [["Betydning", f.betydning], ["Stavemåder", f.stavemaader], ["Eksempel", f.eksempel], ["Eksempel (rigsdansk)", f.eksempel_da], ["Egn", f.egn], ["Kommentar", f.kommentar]].filter(x => x[1]);
     return `<article class="forslag" data-id="${f.id}">
       <header><span class="maerke ${f.type}">${f.type === "nyt" ? "Nyt ord" : "Rettelse"}</span>
         <b>${esc(f.ord)}</b>${findes ? "" : (f.type === "ret" ? ` <span class="note">(findes ikke længere)</span>` : "")}
@@ -302,14 +302,15 @@ async function aabnEditor(o, forslag = null) {
   $("eEks").value = o?.eksempel || ""; $("eEksDa").value = o?.eksempel_da || "";
   $("eVar").value = (o?.varianter || []).join(", "); $("eEgn").value = o?.egn || "";
   if (!o && forslag) {   // nyt ord fra et forslag: fyld felterne ud
-    $("eBet").value = forslag.betydning || ""; $("eEks").value = forslag.eksempel || "";
+    $("eBet").value = forslag.betydning || ""; $("eEks").value = forslag.eksempel || ""; $("eEksDa").value = forslag.eksempel_da || "";
     $("eVar").value = forslag.stavemaader || ""; $("eEgn").value = forslag.egn || "";
   }
   $("eForslag").hidden = !forslag;
+  $("eBrugForslag").hidden = !(o && forslag);
   $("eFaerdigLbl").hidden = !forslag || forslag.status === "faerdig";
   $("eFaerdig").checked = true;
   if (forslag) $("eForslag").textContent = `Forslag (${forslag.type === "nyt" ? "nyt ord" : "rettelse"}, ${tid(forslag.tid)}):\n` +
-    [["Betydning", forslag.betydning], ["Stavemåder", forslag.stavemaader], ["Eksempel", forslag.eksempel], ["Egn", forslag.egn], ["Kommentar", forslag.kommentar]]
+    [["Betydning", forslag.betydning], ["Stavemåder", forslag.stavemaader], ["Eksempel", forslag.eksempel], ["Eksempel (rigsdansk)", forslag.eksempel_da], ["Egn", forslag.egn], ["Kommentar", forslag.kommentar]]
       .filter(x => x[1]).map(([n, v]) => `${n}: ${v}`).join("\n");
   $("eSlet").hidden = !o;
   $("eSe").hidden = !o;
@@ -328,6 +329,16 @@ async function aabnEditor(o, forslag = null) {
   (o ? $("eBet") : $("eOrd")).focus();
 }
 $("eLuk").addEventListener("click", () => ed.close());
+// Rettelse til et ord, der findes: læg de foreslåede felter ind i editoren, så de kan tjekkes før der gemmes
+$("eBrugForslag").addEventListener("click", () => {
+  const f = forslagRef; if (!f) return;
+  if (f.betydning) $("eBet").value = f.betydning;
+  if (f.eksempel) $("eEks").value = f.eksempel;
+  if (f.eksempel_da) $("eEksDa").value = f.eksempel_da;
+  if (f.egn) $("eEgn").value = f.egn;
+  if (f.stavemaader) $("eVar").value = unik([...liste($("eVar").value), ...liste(f.stavemaader)]).join(", ");
+  toast("Forslaget er sat ind. Tjek felterne og tryk Gem.");
+});
 
 $("editorForm").addEventListener("submit", async e => {
   e.preventDefault();
