@@ -66,7 +66,7 @@
     f_mangler_nau: ["Skriw nau, der ska rettes.", "Skriv noget, der skal rettes."],
     f_fejl: ["Det gek it å sænd. Prøw igen om lidt.", "Det lykkedes ikke at sende. Prøv igen om lidt."],
     egn: ["Wo saje man det", "Hvor siger man det"],
-    soeg_igen: ["Finn et anne oe", "Find et andet ord"],
+    soeg_igen: ["Finn anne oe", "Find andre ord"],
     laes_mere: ["Læs meje om æ oe →", "Læs mere om ordet →"],
     skrives: ["Skrives også", "Skrives også"],
     bund_af: ["Æ ordboch æ lavet a Mikkel Folmer Festersen å Tobias Lindhardt Jensen.", "Ordbogen er lavet af Mikkel Folmer Festersen og Tobias Lindhardt Jensen."],
