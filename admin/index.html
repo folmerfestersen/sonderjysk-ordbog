@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin · Sønderjysk Ordbog</title>
   <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
   <header class="top">
@@ -93,10 +93,12 @@
           <option value="med-egn">Med egn</option>
           <option value="nyeste">Senest rettet</option>
         </select>
+        <label class="flueben kort-vaelg"><input type="checkbox" id="visEks" checked> Vis eksempler</label>
         <button type="button" class="knap primaer" id="nytOrd">+ Nyt ord</button>
       </div>
       <p class="note" id="ordAntal"></p>
       <div class="ordliste" id="ordListe"></div>
+      <button type="button" class="knap vis-flere" id="visFlere" hidden>Vis flere</button>
     </section>
 
     <!-- Dagens oe -->
@@ -193,6 +195,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/supabase-2.120.0.js"></script>
-  <script type="module" src="admin.js?v=5"></script>
+  <script type="module" src="admin.js?v=6"></script>
 </body>
 </html>

@@ -272,16 +272,26 @@ function visOrd() {
       .map(x => x[1]);
   } else if (filt === "nyeste") r = r.slice().sort((a, b) => b.opdateret.localeCompare(a.opdateret));
   else r = r.slice().sort((a, b) => a.ord.localeCompare(b.ord, "da"));
-  const vist = r.slice(0, 300);
-  $("ordAntal").textContent = `${fmt(r.length)} af ${fmt(ORD.length)} ord${r.length > vist.length ? " – viser de første 300, søg for at finde resten" : ""}`;
+  const vist = r.slice(0, ordGraense);
+  const visEks = $("visEks").checked;
+  $("ordListe").classList.toggle("med-eks", visEks);
+  $("ordAntal").textContent = `${fmt(r.length)} af ${fmt(ORD.length)} ord${r.length > vist.length ? ` – viser de første ${fmt(vist.length)}` : ""}`;
   $("ordListe").innerHTML = vist.map(o => `<button type="button" data-id="${o.id}">
       <b>${esc(o.ord)}</b>
       <span class="bet ${o.betydning ? "" : "mangler"}">${o.betydning ? esc(o.betydning) : "mangler betydning"}</span>
-      <span class="kl">${esc(KLASSER[o.klasse] || o.klasse || "")}</span></button>`).join("") || `<p class="tom">Ingen ord.</p>`;
+      <span class="kl">${esc(KLASSER[o.klasse] || o.klasse || "")}</span>${visEks ? `
+      <span class="eks">${o.eksempel ? `<span class="sj">${esc(o.eksempel)}</span>` : `<span class="mangler">mangler eksempel</span>`}${o.eksempel_da ? `<span class="da">${esc(o.eksempel_da)}</span>` : ""}</span>` : ""}</button>`).join("") || `<p class="tom">Ingen ord.</p>`;
+  $("visFlere").hidden = r.length <= vist.length;
+  $("visFlere").textContent = `Vis ${fmt(Math.min(300, r.length - vist.length))} ord mere`;
 }
+let ordGraense = 300;
+function visOrdForfra() { ordGraense = 300; visOrd(); }
 let soegTimer;
-$("ordSoeg").addEventListener("input", () => { clearTimeout(soegTimer); soegTimer = setTimeout(visOrd, 120); });
-$("ordFilter").addEventListener("change", visOrd);
+$("ordSoeg").addEventListener("input", () => { clearTimeout(soegTimer); soegTimer = setTimeout(visOrdForfra, 120); });
+$("ordFilter").addEventListener("change", visOrdForfra);
+$("visEks").checked = localStorage.getItem("visEks") !== "0";
+$("visEks").addEventListener("change", () => { localStorage.setItem("visEks", $("visEks").checked ? "1" : "0"); visOrd(); });
+$("visFlere").addEventListener("click", () => { ordGraense += 300; visOrd(); });
 $("ordListe").addEventListener("click", e => {
   const b = e.target.closest("[data-id]"); if (!b) return;
   aabnEditor(ORD.find(o => o.id === Number(b.dataset.id)));
